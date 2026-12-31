@@ -6,6 +6,10 @@ Generate video with synchronized audio in ComfyUI from text, images, video and s
 
 > **Non-commercial use only.** The [MAGI license](LICENSE) applies to the materials, derivatives and outputs, including the commercial restrictions in Section III, training restrictions in Section V.2 and the Acceptable Use Policy in Annex 1. Commercial use requires separate prior written authorization.
 
+**[Download the six-step LoRA for workflow 103 · DMD2 v4 g0120 · 240.7 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)**
+
+Keep the original filename and save it in `ComfyUI/models/loras/`. [Setup and checksums](docs/dmd2.md)
+
 ![Pouring tea in a bamboo courtyard · FITQ 2.25bpw · 8 steps](docs/media/tea.gif)
 
 Tea in a bamboo courtyard · Text only · 848×480 · 8 full steps · No acceleration LoRA
@@ -18,11 +22,13 @@ Keep using [workflow 97](docs/media/workflows/97.png). Large expert transfers ca
 
 [PR #1](https://github.com/T8mars/Comfyui-Magi2-Lightning-T8/pull/1) reports **720.3 s to 429.7 s** for a five-second clip on a 48 GB RTX 4090 D with a 90 GiB container limit and NFS storage. Both caches were automatic. Decoded frames and audio matched across the two runs. [Linux setup, CPU check and benchmark conditions](docs/linux.md#english)
 
-## Six-step DMD2 v4 workflow
+## Six-step workflow and LoRA downloads
 
-**103 · Fast sparring**　[Download the workflow PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [DMD2 v4 g0120 weights](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
+**103 · Fast sparring**　[Download the workflow PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [Download v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
 
-Save the original weights in `ComfyUI/models/loras/`. Refresh the model list and load 103. It already has the adapter wired at strength 1.0, six steps, 848×480, 20 fps and five seconds. The other seven templates do not need DMD2.
+For workflow 103, download **v4 only**. Refresh the model list and open 103. It uses strength 1.0 and six steps for five seconds at 848×480 and 20 fps. The other seven workflows run without DMD2.
+
+[Revised v3 g0042 · 113.3 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors) is optional. Select it in the LoRA loader to replace v4. Use one DMD2 adapter at a time.
 
 Use **97** for a five-second shot on a 64 GB machine. With 32 GB or other applications open, use **82**. Choose **83** for ten seconds if speed matters most. All eight examples use FITQ 1.35bpw. They have Chinese labels and notes, with the original filenames and node IDs preserved.
 

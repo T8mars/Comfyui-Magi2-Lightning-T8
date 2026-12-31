@@ -50,7 +50,9 @@ GGUF 需要分词器。保留完整的 `qwen35-vision/`，其中包含分词器�
 
 ## 3 · 可选 LoRA 与示例输入
 
-将 MAGI-2 LoRA 的 `.safetensors` 放入 `ComfyUI/models/loras/`。重启后在 [86 号](media/workflows/86.png) 选择文件，设置非零强度。多份可串联。[DMD2 版本、校验与接线](dmd2.md)
+**[103 号六步工作流](media/workflows/103.png)** 默认使用 [DMD2 v4 g0120 · 240.7 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)。将 `magi2_dmd2_v4_4-6step_WIP_g0120.safetensors` 放入 `ComfyUI/models/loras/`，刷新模型列表即可。[修订版 v3 g0042 · 113.3 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors) 可替换 v4，两版任选其一。[安装说明与校验值](dmd2.md)
+
+使用其他 LoRA 时，打开 [86 号](media/workflows/86.png)，选择文件并设置非零强度。兼容的 LoRA 可串联。
 
 86 号可以直接上传两张图片，或把 [sample_inputs](../sample_inputs/) 中的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`。
 

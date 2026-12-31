@@ -50,7 +50,9 @@ GGUF requires a tokenizer. Keep the listed tokenizer, processor files and vision
 
 ## 3 · Optional LoRAs and sample inputs
 
-Place MAGI-2 LoRA files under `ComfyUI/models/loras/`. Restart, open [86](media/workflows/86.png) and choose a nonzero strength. Chain loaders to stack adapters. [DMD2 versions and wiring](dmd2.md)
+**[Workflow 103](media/workflows/103.png)** uses [DMD2 v4 g0120 · 240.7 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors) for six-step generation. Save `magi2_dmd2_v4_4-6step_WIP_g0120.safetensors` in `ComfyUI/models/loras/`, then refresh the model list. [Revised v3 g0042 · 113.3 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors) can replace v4. Use one DMD2 file at a time. [Setup and checksums](dmd2.md)
+
+For other LoRAs, open [86](media/workflows/86.png), choose a file and set a nonzero strength. Chain loaders to combine compatible adapters.
 
 Choose two images in 86 or copy `aviator.jpg` and `fox.jpg` from [sample_inputs](../sample_inputs/) to `ComfyUI/input/`.
 

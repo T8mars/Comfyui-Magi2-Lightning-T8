@@ -6,6 +6,10 @@
 
 > **仅限非商业用途。** MAGI 材料、衍生模型和输出受 [MAGI 许可全文](LICENSE) 约束，包括第 III 节的商业使用限制、第 V.2 节的训练限制及附件 1 的可接受使用政策。商业使用须事先取得单独书面授权。
 
+**[下载 103 号六步加速 LoRA · DMD2 v4 g0120 · 240.7 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)**
+
+保留原文件名，放入 `ComfyUI/models/loras/`。[安装说明与校验值](docs/dmd2.md)
+
 ![竹院倒茶 · FITQ 2.25bpw · 8 步实测片段](docs/media/tea.gif)
 
 竹院倒茶 · 纯文本生成 · 848×480 · 完整 8 步 · 无加速 LoRA
@@ -18,11 +22,13 @@
 
 [PR #1](https://github.com/T8mars/Comfyui-Magi2-Lightning-T8/pull/1) 在 RTX 4090 D 48 GB、90 GiB 容器和 NFS 网络盘上各测一次，5 秒视频用时从 **720.3 秒降至 429.7 秒**，解码后的音画一致。该组的内存和显存缓存均为自动。[Linux 设置、免出片自检与测量条件](docs/linux.md)
 
-## DMD2 v4 六步工作流
+## 六步工作流与加速 LoRA 下载
 
-**103 · 高速对打**　[下载可导入的 PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [工作流 JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [下载 v4 g0120 权重](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
+**103 · 高速对打**　[下载可导入的 PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [工作流 JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [下载配套的 v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
 
-将权重原文件放入 `ComfyUI/models/loras/`，刷新模型列表，打开 103 即可。LoRA 已接好，强度 1.0，6 步，848×480，20 帧/秒，5 秒。其余 7 份工作流无需下载 DMD2。
+原版 103 号只需下载 **v4**。刷新模型列表后打开工作流，默认强度 1.0，6 步，848×480，20 帧/秒，5 秒。其余 7 份工作流无需下载 DMD2。
+
+[修订版 v3 g0042 · 113.3 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors) 可选。如需试用，在 LoRA 加载器中用它替换 v4。两版任选其一。
 
 **64 GB 内存、5 秒日常镜头从 97 开始。** 32 GB 内存或同时运行其他任务选 82。10 秒速度优先选 83，想少读盘选 98。八份都用 FITQ 1.35bpw，原有文件名不变。设备建议、操作说明和节点标题写进了画布。
 
