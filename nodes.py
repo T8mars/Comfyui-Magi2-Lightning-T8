@@ -1600,8 +1600,10 @@ for cls, _ in _REGISTRY:
 NODE_CLASS_MAPPINGS = {"T8" + cls.__name__: cls for cls, _ in _REGISTRY}
 NODE_DISPLAY_NAME_MAPPINGS = {"T8" + cls.__name__: "T8 MAGI-2 · " + title for cls, title in _REGISTRY}
 if __package__:
-    from . import t8_refs
+    from . import t8_refs, t8_video
 else:
     import t8_refs
-NODE_CLASS_MAPPINGS.update(t8_refs.NODE_CLASS_MAPPINGS)
-NODE_DISPLAY_NAME_MAPPINGS.update(t8_refs.NODE_DISPLAY_NAME_MAPPINGS)
+    import t8_video
+for module in (t8_refs, t8_video):
+    NODE_CLASS_MAPPINGS.update(module.NODE_CLASS_MAPPINGS)
+    NODE_DISPLAY_NAME_MAPPINGS.update(module.NODE_DISPLAY_NAME_MAPPINGS)

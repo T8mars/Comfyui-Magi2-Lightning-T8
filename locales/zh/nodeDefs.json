@@ -493,5 +493,29 @@
         "name": "运行报告"
       }
     }
+  },
+  "T8InterpolateToFPS": {
+    "inputs": {
+      "interp_model": {
+        "name": "插帧模型"
+      },
+      "images": {
+        "name": "画面"
+      },
+      "source_fps": {
+        "name": "原帧率"
+      },
+      "target_fps": {
+        "name": "目标帧率"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "画面"
+      },
+      "1": {
+        "name": "帧率"
+      }
+    }
   }
 }

@@ -143,6 +143,8 @@ Restart ComfyUI and open a template or drag the original JSON or PNG onto the ca
 
 For **86**, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) to `ComfyUI/input/` or choose your own images. LoRA strength starts at zero. **102** produces three low-resolution clips by default. **103** uses six steps and the remaining six templates use eight full steps.
 
+When sampling at 12.5 fps, add **T8 MAGI-2 · 插帧到指定帧率** (`T8InterpolateToFPS`) after decoding to reach 16 fps. Duration and audio stay the same. Put a RIFE or FILM model in `ComfyUI/models/frame_interpolation/` and load it with ComfyUI's Load Frame Interpolation Model node.
+
 #### Six-step workflow and LoRA downloads
 
 **103 · Fast sparring**　[Download the workflow PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [Download v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
