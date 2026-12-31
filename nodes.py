@@ -11,8 +11,10 @@ from pathlib import Path
 
 if __package__:
     from .backend.t8_checkpoint import FITQ_MANIFEST, FITQ_NAME, FITQ_NAMES, FITQ_135_NAME, audio_stats
+    from .backend.t8_rate import RATES, RATE_ERROR
 else:
     from backend.t8_checkpoint import FITQ_MANIFEST, FITQ_NAME, FITQ_NAMES, FITQ_135_NAME, audio_stats
+    from backend.t8_rate import RATES, RATE_ERROR
 
 
 @contextmanager
@@ -949,9 +951,9 @@ class MAGI2Sampler:
             "text": ("MAGI2_TEXT",),
             **_dimensions(),
             "seconds": ("FLOAT", {"default": 5.0, "min": 0.1, "max": 30.0, "step": 0.1,
-                "tooltip": "Clip length rounds up to the nearest supported frame count."}),
-            "fps": ("FLOAT", {"default": 12.5, "min": 12.5, "max": 25.0, "step": 2.5, "round": 0.1,
-                "tooltip": "12.5、20（实验）或 25。20 fps 直接按该时间轴生成，解码后裁去末组多余画面和音频。"}),
+                "tooltip": "16 and 20 fps round to the nearest frame. Other rates round up to a supported frame count."}),
+            "fps": ("FLOAT", {"default": 12.5, "min": 12.5, "max": 25.0, "step": 0.5, "round": 0.1,
+                "tooltip": "支持 12.5、16、20、25 fps。16 和 20 为实验性原生采样，解码后按时长同步裁剪画面和音频，无需插帧。"}),
             "steps": ("INT", {"default": 16, "min": 1, "max": 100}),
             "seed": ("INT", {"default": 42, "min": 0, "max": 0xffffffffffffffff, "control_after_generate": True}),
         }, "optional": {
@@ -965,8 +967,8 @@ class MAGI2Sampler:
 
     @classmethod
     def VALIDATE_INPUTS(cls, width=None, height=None, fps=None):
-        if fps is not None and fps not in (12.5, 20., 25.0):
-            return "Choose 12.5, 20 (experimental) or 25 fps."
+        if fps is not None and fps not in RATES:
+            return RATE_ERROR
         return _check_dimensions(width, height)
 
     def run(self, model, text, width, height, seconds, fps, steps, seed, first_frame=None, ref_latents=None,
@@ -987,8 +989,8 @@ class MAGI2Sampler:
         root, swap, files, session, patches = split_model(model)
         if shot_plan is not None and swap.expert_policy != "full":
             raise ValueError("分镜独立步数需要每条完整计算，请在专家路由节点选择 full。")
-        if fps not in (12.5, 20., 25.0):
-            raise ValueError("Choose 12.5, 20 (experimental) or 25 fps.")
+        if fps not in RATES:
+            raise ValueError(RATE_ERROR)
         if first_frame is not None and tuple(first_frame.shape[-2:]) != (height // 16, width // 16):
             h, w = first_frame.shape[-2:]
             raise ValueError(f"First frame is {16*w} × {16*h}, sampler is {width} × {height}. "

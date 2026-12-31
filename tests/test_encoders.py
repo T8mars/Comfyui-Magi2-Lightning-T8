@@ -120,6 +120,11 @@ class EncoderTests(unittest.TestCase):
     def test_early_errors(self):
         sampler = self.nodes.MAGI2Sampler
         self.assertIs(sampler.VALIDATE_INPUTS(640, 352, 12.5), True)
+        self.assertIs(sampler.VALIDATE_INPUTS(640, 352, 16), True)
+        kind, opts = sampler.INPUT_TYPES()["required"]["fps"]
+        self.assertEqual((kind, opts["default"]), ("FLOAT", 12.5))
+        self.assertTrue(((16. - opts["min"]) / opts["step"]).is_integer())
+        self.assertIn("16", opts["tooltip"])
         self.assertIn("height", sampler.VALIDATE_INPUTS(640, 360, 12.5))
         self.assertIn("fps", sampler.VALIDATE_INPUTS(640, 352, 24))
         self.assertIn("video_decoder", self.nodes.MAGI2Decode.VALIDATE_INPUTS("missing", "missing", 512))

@@ -26,6 +26,21 @@ def jobs():
 
 
 class SharedDecode(unittest.TestCase):
+    def test_mixed_native_rates_trim_video_and_audio_together(self):
+        class Decoder:
+            def windows(self, latent):
+                yield torch.zeros(3, 4 * (latent.shape[2] - 1) + 1, 16, 16)
+        batch = [((torch.zeros(48, n // 4 + 1, 1, 1), torch.zeros(50, 64), float(n), "stats", n),
+                  Path("video"), Path("audio"), 512) for n in (16, 20)]
+        with (patch.object(turbo_vaed, "load_decoder", return_value=Decoder()),
+              patch.object(ear_vae, "load_decoder", return_value=object()),
+              patch.object(media, "decode_audio", return_value={"sample_rate": 44100,
+                                                                "waveform": torch.zeros(1, 2, 50000)})):
+            frames, audio, rates = media.decode_many(batch, "cpu")
+        self.assertEqual(rates, [16., 20.])
+        self.assertEqual([len(x) for x in frames], [16, 20])
+        self.assertEqual([a["waveform"].shape[-1] for a in audio], [44100, 44100])
+
     def test_order_release_and_crop(self):
         live = []
         def make(cls):

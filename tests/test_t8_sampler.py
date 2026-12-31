@@ -55,6 +55,12 @@ class SamplingTests(unittest.TestCase):
                        references=ReferenceLatents(images=[torch.randn(48, 1, 2, 2)],
                                                    audios=[torch.randn(5, 64)], audio_parents=[-1]))
 
+    def test_native_16fps_reports_visible_and_codec_frames(self):
+        metrics = {}
+        video, audio = sampler.sample(**dict(self.kw, fps=16., seconds=.5), metrics=metrics)
+        self.assertEqual((metrics["native_rate"], metrics["frames"], metrics["codec_frames"]), (16., 8, 9))
+        self.assertEqual((video.shape[1], audio.shape[0]), sampler.lengths(.5, 16.))
+
     def test_batch_matches_independent_renders_and_scans_once(self):
         calls = []
         with patch.object(stream, "run_layer", wraps=stream.run_layer) as layer:

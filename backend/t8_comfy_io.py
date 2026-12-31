@@ -138,9 +138,9 @@ class AudioVAE:
 
 
 def split(samples,video_path,audio_path,tile_size,prepare,*,pool=None):
-    from .t8_rate import visible
+    from .t8_rate import RATES, visible
     video,audio,fps,stats,*extra = samples
-    if (fps not in (12.5,20.,25.) or video.ndim!=4 or video.shape[0]!=48 or audio.ndim!=2
+    if (fps not in RATES or video.ndim!=4 or video.shape[0]!=48 or audio.ndim!=2
             or audio.shape[1]!=64 or min(*video.shape,*audio.shape)<1):
         raise ValueError("需要配对的 MAGI-2 音视频采样结果。")
     frames = 1+4*(video.shape[1]-1)+int(fps==25)

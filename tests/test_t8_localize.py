@@ -27,6 +27,15 @@ def example(kind="refs",**kwargs):
 
 
 class TestConvert(TestCase):
+    def test_native_rates_follow_the_decoder(self):
+        from backend.t8_rate import RATES
+        self.assertEqual(bridge.FPS_CHOICES, RATES)
+        for rate in RATES:
+            with self.subTest(rate=rate):
+                _, api = bridge.build(example("text"), fps=rate)
+                self.assertEqual(api["4"]["inputs"]["fps"], rate)
+                self.assertEqual(api["6"]["inputs"]["fps"], ["5", 4])
+
     def test_public_graph(self):
         for mode,audio in (("text",True),("frame",False),("refs",True)):
             d=example(mode,generate_audio=audio)

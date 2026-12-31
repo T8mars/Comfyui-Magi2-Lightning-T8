@@ -143,7 +143,10 @@ Restart ComfyUI and open a template or drag the original JSON or PNG onto the ca
 
 For **86**, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) to `ComfyUI/input/` or choose your own images. LoRA strength starts at zero. **102** produces three low-resolution clips by default. **103** uses six steps and the remaining six templates use eight full steps.
 
-When sampling at 12.5 fps, add **T8 MAGI-2 · 插帧到指定帧率** (`T8InterpolateToFPS`) after decoding to reach 16 fps. Duration and audio stay the same. Put a RIFE or FILM model in `ComfyUI/models/frame_interpolation/` and load it with ComfyUI's Load Frame Interpolation Model node.
+#### Native 16 fps and optional interpolation
+
+- **Generate at 16 fps** by setting `fps` to `16` in the sampler or KSampler preparation node. Keep the decoder's `fps` output connected to Create Video. Five seconds gives 80 frames and ten seconds gives 160, with audio trimmed to match. No interpolation model is needed. The available rates are 12.5, 16, 20 and 25 fps. The 16 and 20 fps modes are experimental.
+- **For existing 12.5 fps footage**, add **T8 MAGI-2 · 插帧到指定帧率** (`T8InterpolateToFPS`) after decoding. Set the source to `12.5` and the target to `16`. Connect its images and `fps` to Create Video and keep the original audio. Put RIFE or FILM weights in `ComfyUI/models/frame_interpolation/` and use ComfyUI's Load Frame Interpolation Model node.
 
 #### Six-step workflow and LoRA downloads
 

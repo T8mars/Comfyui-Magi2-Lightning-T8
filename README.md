@@ -143,7 +143,10 @@ RTX 5090 Laptop 24 GB、64 GB 内存，各档实测一次。[设置和完整对�
 
 **86** 可选自己的两张图，也可把 [sample_inputs](sample_inputs/) 里的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`。LoRA 强度默认 0。 **102** 默认生成三段低分辨率对照。**103** 默认 6 步，其他六份模板默认完整 8 步。
 
-采样帧率设为 12.5 时，可在解码后接 **T8 MAGI-2 · 插帧到指定帧率**，补到 16 帧再合成视频。时长不变，音频直接沿用。插帧模型放在 `ComfyUI/models/frame_interpolation/`，用 ComfyUI 自带的 Load Frame Interpolation Model 加载，支持 RIFE 和 FILM。
+#### 直接生成 16 fps 或在解码后插帧
+
+- **原生 16 fps**　把采样器或 KSampler 准备节点的「帧率」填为 `16`，保留解码节点到「创建视频」的 `fps` 连线。5 秒输出 80 帧，10 秒输出 160 帧，音频按输出时长同步裁剪。无需插帧模型。可用帧率为 12.5、16、20、25，其中 16 和 20 为实验选项。
+- **已有 12.5 fps 画面**　解码后接 **T8 MAGI-2 · 插帧到指定帧率**，原帧率设为 `12.5`，目标设为 `16`。将插帧节点输出的画面和 `fps` 接入「创建视频」，音频沿用原轨。RIFE 或 FILM 权重放在 `ComfyUI/models/frame_interpolation/`，用 ComfyUI 自带的 Load Frame Interpolation Model 加载。
 
 #### 六步工作流与加速 LoRA 下载
 

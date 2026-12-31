@@ -17,6 +17,8 @@ else:
     from _workflow_cases import Graph
 
 
+# Keep the converter standalone, including when run outside the ComfyUI installation.
+FPS_CHOICES = (12.5, 16., 20., 25.)
 TYPES={"Magi2TextToVideoApi":"text","Magi2ImageToVideoApi":"frame","Magi2ReferenceToVideoApi":"refs"}
 SOURCES={"image":("LoadImage","image"),"video":("LoadVideo","file"),"audio":("LoadAudio","audio")}
 MEDIA={"image":10,"video":5,"audio":5}
@@ -162,7 +164,7 @@ def parse(data,*,uid=None,size=None):
 
 
 def build(data,*,uid=None,size=None,model="int4",steps=8,fps=12.5):
-    if model not in MODELS or type(steps)is not int or not 1<=steps<=100 or fps not in (12.5,25.):
+    if model not in MODELS or type(steps)is not int or not 1<=steps<=100 or fps not in FPS_CHOICES:
         raise ValueError("Invalid T8 checkpoint, steps or fps")
     values=parse(data,uid=uid,size=size)
     w,h=values["width"],values["height"]
@@ -252,7 +254,7 @@ def main():
     p.add_argument("--size",help="Local WIDTHxHEIGHT, such as 848x480")
     p.add_argument("--model",choices=MODELS,default="int4")
     p.add_argument("--steps",type=int,default=8)
-    p.add_argument("--fps",type=float,choices=(12.5,25.),default=12.5)
+    p.add_argument("--fps",type=float,choices=FPS_CHOICES,default=12.5)
     args=p.parse_args()
     if args.out.suffix.lower()!=".json":p.error("Please name a new .json workflow")
     api=args.out.with_name(args.out.stem+"_api.json")

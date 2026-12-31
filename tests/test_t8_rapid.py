@@ -1,4 +1,4 @@
-"""Test the joint 20 Hz clock and the full-key endpoint policy without weights."""
+"""Check native 16/20 fps timing and the full-key endpoint policy without weights."""
 from contextlib import nullcontext
 import math
 import unittest
@@ -23,18 +23,20 @@ class Pair:
 
 class ClockTests(unittest.TestCase):
     def test_group_lengths(self):
-        for seconds in (.01, .25, .251, 1.275, 2.0, 3.1, 4.999, 5., 10., 29.999, 30.):
-            with self.subTest(seconds=seconds):
-                t, a = lengths(seconds, 20)
-                raw = 4*(t-1)+1
-                count = max(1,math.floor(20*seconds+.5))
-                self.assertEqual(target(seconds), count)
-                self.assertLessEqual(count,raw)
-                self.assertEqual(visible(20.,raw,[count]),count)
-                self.assertEqual(a, math.ceil(44100*(raw/20.)/1024))
-                self.assertEqual(timing(20,"stats",seconds),(20.,"stats",count))
-        for duration, t in [(5.,26),(10.,51)]:
-            self.assertEqual(lengths(duration,20)[0],t)
+        self.assertEqual(target(5.), 100)
+        for fps in (16., 20.):
+            for seconds in (.01, .25, .251, 1.0625, 1.07, 1.275, 1.28125, 2., 3.1, 4.999, 5., 10., 29.999, 30.):
+                with self.subTest(fps=fps, seconds=seconds):
+                    t, a = lengths(seconds, fps)
+                    raw = 4*(t-1)+1
+                    count = max(1, math.floor(fps*seconds+.5))
+                    self.assertEqual(target(seconds, fps), count)
+                    self.assertLessEqual(count, raw)
+                    self.assertEqual(visible(fps, raw, [count]), count)
+                    self.assertEqual(a, math.ceil(44100*(raw/fps)/1024))
+                    self.assertEqual(timing(fps, "stats", seconds), (fps, "stats", count))
+        for fps, duration, t in [(16.,5.,21), (16.,10.,41), (20.,5.,26), (20.,10.,51)]:
+            self.assertEqual(lengths(duration, fps)[0], t)
         for fps in (12.5,25.):
             self.assertEqual(timing(fps,"stats",4.),(fps,"stats"))
             self.assertEqual(visible(fps,50,[]),50)
@@ -43,25 +45,28 @@ class ClockTests(unittest.TestCase):
         for bad in [0,-.1,math.inf,math.nan,30.01]:
             with self.assertRaises(ValueError):
                 target(bad)
-        for fps,extra in ((20,[]),(20,[0]),(20,[96]),(20,[102]),(20,[True]),(20,[99.]),
+        for fps,extra in ((16,[]),(16,[96]),(16,[102]),(16,[True]),(16,[99.]),
+                          (20,[]),(20,[0]),(20,[96]),(20,[102]),(20,[True]),(20,[99.]),
                           (20,[100,100]),(25,[100]),(12.5,[100]),(15,[]),(22.5,[])):
             with self.subTest(fps=fps,extra=extra), self.assertRaises(ValueError):
                 visible(fps,101,extra)
         for bad in (15.,17.5,22.5):
             with self.assertRaises(ValueError):
                 lengths(5.,bad)
+            with self.assertRaises(ValueError):
+                timing(bad, "stats", 5.)
 
     def test_split_and_advanced(self):
-        for seconds in (5,10):
-            n = 20*seconds
-            spec = adv.Layout(32,32,seconds,20.)
+        for rate, seconds in ((16, 5), (16, 10), (20, 5), (20, 10)):
+            n = rate*seconds
+            spec = adv.Layout(32,32,seconds,float(rate))
             pair = Pair([torch.zeros(x) for x in spec.shapes()])
             source = {"t8_magi2_layout":spec,"samples":pair}
             samples,report = adv.unpack(source,"stats")
             self.assertEqual(report,"test")
-            self.assertEqual(samples[2:],(20.,"stats",n))
+            self.assertEqual(samples[2:],(float(rate),"stats",n))
             vs,vd,aus,ad,fps = split(samples,"v","a",256,lambda _:("cpu",lambda:None))
-            self.assertEqual((vd.frames,vd.visible,ad.length,fps),(n+1,n,44100*seconds,20.))
+            self.assertEqual((vd.frames,vd.visible,ad.length,fps),(n+1,n,44100*seconds,float(rate)))
             pixels = torch.rand(n+1,32,32,3)
             sound = torch.rand(1,2,ad.n*1024)
             with (patch("backend.t8_vae_session.borrow",side_effect=lambda *a:nullcontext({})),
@@ -75,6 +80,9 @@ class ClockTests(unittest.TestCase):
             self.assertTrue(torch.equal(padded[n],pixels[n-1]))
             with self.assertRaises(ValueError):
                 refine.prepare((*samples[:4],n-1),pixels[:n],source,torch.linspace(1.,0.,9),2)
+            with self.assertRaises(ValueError):
+                other_rate = 20. if rate == 16 else 16.
+                refine.prepare((*samples[:2],other_rate,*samples[3:]),pixels[:n],source,torch.linspace(1.,0.,9),2)
 
 
 class AttentionTests(unittest.TestCase):

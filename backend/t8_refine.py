@@ -5,6 +5,7 @@ import torch
 from torch.nn import functional as F
 
 from .t8_advanced import clock, layout_of, nested
+from .t8_rate import RATES, TRIMMED_RATES, target as target_count, visible
 
 
 def prepare(samples, images, target, sigmas, tail_steps):
@@ -12,7 +13,7 @@ def prepare(samples, images, target, sigmas, tail_steps):
     layout = layout_of(target)
     vs, aus = layout.shapes()
     video, audio, fps, _, *tail = samples
-    if (fps not in (12.5, 20., 25.) or not isinstance(video, torch.Tensor) or video.ndim != 4
+    if (fps not in RATES or not isinstance(video, torch.Tensor) or video.ndim != 4
             or video.shape[0] != 48 or min(video.shape) < 1
             or not isinstance(audio, torch.Tensor) or not audio.is_floating_point()
             or tuple(audio.shape) != (aus[2], 64)):
@@ -20,10 +21,9 @@ def prepare(samples, images, target, sigmas, tail_steps):
     raw = 4 * (vs[2] - 1) + 1
     frames = raw + int(layout.fps == 25.)
     source = 4 * (video.shape[1] - 1) + 1 + int(fps == 25.)
-    if fps == 20 or layout.fps == 20:
-        from .t8_rate import visible, target as target_count
-        if fps != layout.fps or visible(fps, source, tail) != target_count(layout.seconds):
-            raise ValueError("20 fps 细化需要相同的帧率和时长。")
+    if fps in TRIMMED_RATES or layout.fps in TRIMMED_RATES:
+        if fps != layout.fps or visible(fps, source, tail) != target_count(layout.seconds, fps):
+            raise ValueError("16 或 20 fps 细化需要相同的帧率和时长。")
         if isinstance(images, torch.Tensor) and images.ndim == 4 and len(images) == tail[0] < raw:
             images = torch.cat([images, images[-1:].expand(raw-len(images),-1,-1,-1)])
     if layout.fps < fps or frames * fps != source * layout.fps:

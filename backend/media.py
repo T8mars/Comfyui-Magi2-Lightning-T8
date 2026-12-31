@@ -5,6 +5,8 @@ from pathlib import Path
 
 import torch
 
+from .t8_rate import RATES, RATE_ERROR, TRIMMED_RATES, visible
+
 log = logging.getLogger(__name__)
 
 
@@ -79,8 +81,8 @@ def decode_video(path, video, fps, device, tile_size=512, interrupt=None, progre
 
     if video.ndim != 4 or video.shape[0] != 48 or min(video.shape) < 1:
         raise ValueError("Expected MAGI-2 video latents of shape [48, T, H, W]")
-    if fps not in (12.5, 20., 25):
-        raise ValueError("MAGI-2 supports 12.5, 20 (experimental) or 25 fps")
+    if fps not in RATES:
+        raise ValueError(RATE_ERROR)
     if tile_size < 0 or tile_size % 16 or tile_size == 16:
         raise ValueError("Use zero or a multiple of 16 at least 32 pixels wide")
     device = torch.device(device)
@@ -162,8 +164,7 @@ def decode_many(jobs, device, *, interrupt=lambda: None, progress=None):
 
             images.append(decode_video(path, video, fps, device, tile_size=tile, interrupt=interrupt,
                                        progress=tick if progress else None, decoder=model))
-            if fps == 20 or timing:
-                from .t8_rate import visible
+            if fps in TRIMMED_RATES or timing:
                 images[-1] = images[-1][:visible(fps, len(images[-1]), timing)]
             rates.append(fps)
         model = None

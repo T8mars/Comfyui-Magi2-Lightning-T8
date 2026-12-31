@@ -16,7 +16,7 @@ from .t8_solver import VelocityHistory
 from .t8_checkpoint import audio_stats
 from .t8_int4 import profile_fusion
 from .t8_attention import diffusion_step, profile_attention
-from .t8_rate import target as _target_frames
+from .t8_rate import RATES, RATE_ERROR, TRIMMED_RATES, target as _target_frames
 from . import t8_resume, t8_time, t8_routing
 from .t8_sequence import ClipGroup, Shots
 
@@ -35,8 +35,8 @@ def _storage_bytes(path=Path("/proc/self/io")):
 
 
 def lengths(seconds, fps):
-    if not math.isfinite(seconds) or seconds <= 0 or fps not in (12.5, 20., 25.):
-        raise ValueError("Expected positive duration at 12.5, 20 (experimental) or 25 fps")
+    if not math.isfinite(seconds) or seconds <= 0 or fps not in RATES:
+        raise ValueError("Expected a positive duration. " + RATE_ERROR)
     frames = seconds * fps
     if abs(frames - round(frames)) < 1e-6:
         frames = round(frames)
@@ -503,9 +503,9 @@ def sample(root, swap, text, width, height, seconds, fps, steps, seed, device,
                            cache_gib=model.cache.used_gib() if model.cache else (0, 0),
                            int4_requested=swap.int4_kernel, experts_per_batch=swap.experts_per_batch,
                            chunk=swap.token_chunk, width=width, height=height, fps=fps,
-                           frames=_target_frames(seconds) if fps == 20 else 1 + 4*(t-1) + int(fps == 25))
-            if fps == 20:
-                metrics.update(codec_frames=1 + 4*(t-1), native_rate=20.)
+                           frames=_target_frames(seconds, fps) if fps in TRIMMED_RATES else 1 + 4*(t-1) + int(fps == 25))
+            if fps in TRIMMED_RATES:
+                metrics.update(codec_frames=1 + 4*(t-1), native_rate=float(fps))
             if grouped_shots:
                 metrics.update(mode="shot_groups",evaluated_steps=list(range(1,steps+1)),
                                forecast_inputs=sum(metrics["shot_forecasts"]),full_passes=rounds)
