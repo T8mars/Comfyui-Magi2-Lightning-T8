@@ -24,7 +24,7 @@ One run per configuration on a single Windows laptop and NVMe drive. Times in se
 | Sage Fine | 155.096 s · 23.1% | 95.92 s · 16.7% | 1.300× |
 | Sage + SOL | 154.028 s · 23.9% | 64.35 s · 12.4% | 1.313× |
 
-[全程 Sage 工作流 / Sage workflow](../example_workflows/benchmarks/tea-sage.json) · [混合工作流 / Hybrid workflow](../example_workflows/benchmarks/tea-sage-sol.json) · [API](../example_workflows/benchmarks/api/)
+[测试时使用的历史工作流 / Archived benchmark graphs](https://github.com/T8mars/Comfyui-Magi2-Lightning-T8/tree/v1.2.0/example_workflows/benchmarks) · [当前推荐工作流 / Current templates](workflow-images.md)
 
 ### 测试方法
 

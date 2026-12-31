@@ -336,6 +336,22 @@ def sample(root, swap, text, width, height, seconds, fps, steps, seed, device,
             if i == 0:
                 used = model.cache.used_gib() if model.cache else (0, 0)
                 log.info("MAGI-2 cached %.2f GiB in RAM and %.2f GiB in VRAM after step 1", *used)
+                if getattr(swap, "fitq_residency", "off") != "off" and getattr(model, "fitq", False):
+                    from .t8_fitq_residency import report
+                    state = report(model.cache)
+                    if state.get("fitq_row_ready_bytes"):
+                        log.info("T8 FITQ %s 专家已常驻 %.2f GiB，覆盖 %d 层，共 %d 份。",
+                                 state.get("fitq_cache_backend", swap.io_profile),
+                                 state["fitq_row_ready_bytes"]/2**30, state["fitq_row_layers"],
+                                 state["fitq_row_ready"])
+                    else:
+                        log.info("T8 FITQ 本轮未保留专家缓存，%s。",
+                                 state.get("fitq_cache_reason", "请检查可用内存、预取缓冲区和模型分片"))
+            elif getattr(model.cache, "fitq_pread", False):
+                log.info("T8 FITQ Linux pread 专家累计内存命中 %.2f GiB，文件请求 %.2f GiB，回退 %d 次。",
+                         getattr(staging, "row_hit_bytes", 0)/2**30,
+                         getattr(staging, "direct_bytes", 0)/2**30,
+                         getattr(staging, "pread_retries", 0))
             elapsed = time.perf_counter() - start
             after = _storage_bytes()
             step_seconds.append(round(elapsed, 5))
@@ -417,6 +433,7 @@ def sample(root, swap, text, width, height, seconds, fps, steps, seed, device,
                            direct_bytes=getattr(staging, "direct_bytes", 0),
                            unmapped_layers=getattr(staging, "unmapped_layers", 0) - unmapped_start,
                            stripe_bytes=getattr(staging, "stripe_bytes", 0),
+                           pread_retries=getattr(staging, "pread_retries", 0),
                            row_fill_bytes=getattr(staging, "row_fill_bytes", 0),
                            row_hit_bytes=getattr(staging, "row_hit_bytes", 0),
                            overlapped_row_batches=getattr(staging, "row_overlap", 0),

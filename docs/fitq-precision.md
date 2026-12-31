@@ -1,21 +1,16 @@
 # FITQ 1.35 · 计算精度 / Projection precision
 
-[中文首页](../README.md) · [English home](../README_EN.md) · [v1.2.0 · FP8 成片](fitq-cache.md) · [FP8 clips](fitq-cache-en.md) · [35 workflows](workflow-images.md) · [逐步计时 / Per-step data](fitq-110.json)
+[中文首页](../README.md) · [English home](../README_EN.md) · [v1.2.0 · FP8 成片](fitq-cache.md) · [FP8 clips](fitq-cache-en.md) · [7 workflows](workflow-images.md) · [逐步计时 / Per-step data](fitq-110.json)
 
-## 从 71 到 82
+## 先试 82 号 / Start with 82
 
-在本机 480p、5 秒、8 步文戏中，1.35 的 INT8 采样用时从 **665.3 秒降到 592.1 秒**，省时 **11.0%**。 使用 [71 号](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/71.png) 跑原生投影，换 [82 号](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) 测 INT8。原有工作流默认 BF16。加速只改变计算中的临时格式，磁盘上的 FITQ 模型保持不变。
+在本机 480p、5 秒、8 步文戏中，1.35 的 INT8 采样用时从 **665.3 秒降到 592.1 秒**，省时 **11.0%**。
 
-1. 先按[模型目录](model-layout.md)放好共享组件与 **1.35bpw 分片**。重启 ComfyUI，将 PNG 原图或 [JSON](../example_workflows/FITQ-precision/) 拖入画布。
-2. 旧图的连接顺序为 **显存与预取 → 专家路由与读取策略 → FITQ 计算精度 · 实验 → 加载模型**。要用原生 KSampler，参考 [86 号](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/86.png)。
-3. 稠密投影和专家投影可以单独设置。首先试 82。若面部、口型或动作变化明显，可用 84 让首尾保留 BF16，或切回 71。选择 89 / 90 可叠加 Sage + SOL。加速可能改变画面和声音。
-4. 运行报告会显示实际命中次数。保持 `fast_grouped_mm` 开启、`int4_kernel` 为 `auto`。需要匹配的 NVIDIA CUDA 和 Triton 环境。在不支持的布局、硬件或检查失败的路径上，部分计算会沿用原生投影。仅选择选项无法确认实际加速。
+1. 按[模型目录](model-layout.md)放好共享组件与 1.35bpw 分片，把 [82](media/workflows/82.png) 拖入画布。原生 KSampler 和双图参考可用 [86](media/workflows/86.png)。
+2. 保持提示词和种子不变。将 `dense`、`experts` 同时设为 `bf16` 可作原生投影对照。若更看重首尾细节，可选 `middle`。只需快速预览时可使用 [91](media/workflows/91.png)。
+3. 运行时检查报告中的实际命中和回退次数。`fast_grouped_mm` 保持开启，`int4_kernel` 选 `auto`。加速可能改变画面和声音。
 
-## Start with 71 and 82
-
-On our 480p, 5-second dialogue clip, INT8 reduced the eight sampling steps on 1.35 from **665.3 s to 592.1 s** (11.0% less time). Install [shared components and 1.35bpw shards](model-layout_EN.md), restart ComfyUI and import the [original PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) or [JSON](../example_workflows/FITQ-precision/). Workflow 71 is the BF16 baseline. Existing workflows retain their defaults and the weights on disk stay unchanged.
-
-Connect block swap → expert policy → **FITQ 计算精度 · 实验** (`T8MAGI2FITQPrecision`) → model loader. For native KSampler with two references, use 86. If facial features, speech or motion change too much, try 84 with BF16 on the first and last steps, or return to 71. Workflows 89 and 90 combine INT8 with Sage + SOL. Check actual calls in the run report. Keep `fast_grouped_mm` enabled and `int4_kernel` at `auto`. Matching NVIDIA CUDA and Triton builds are needed for acceleration. Hardware, layout and numerical checks can keep some projections at native precision.
+Keep the prompt and seed fixed. Set both projections to `bf16` for a baseline and `middle` for BF16 endpoints with accelerated middle steps. Use 86 for KSampler or 91 for Sage + SOL. Check the execution report for fallbacks. Older IDs in timing tables refer to previous releases.
 
 | 参数 / Setting | 建议 / Behavior |
 |---|---|

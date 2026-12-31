@@ -12,11 +12,12 @@ HEAD=256
 def supported(cache, options):
     return (getattr(options,"fitq_residency","off") in ("heads","frequency","auto")
             and getattr(options,"ram_policy","")=="fitq_stream"
-            and getattr(options,"io_profile","")=="windows_nvme"
+            and getattr(options,"io_profile","") in ("windows_nvme","linux_pread")
             and getattr(options,"expert_policy","")=="full"
             and getattr(options,"prefetch",False)
             and not getattr(options,"expert_banks",())
-            and getattr(cache,"direct_cache",False) and cache.device.type=="cuda"
+            and (getattr(cache,"direct_cache",False) or getattr(cache,"fitq_pread",False))
+            and cache.device.type=="cuda"
             and not cache.frozen and not cache.row_layers
             and os.getenv("MAGI2_T8_HOT_ROWS","1")=="1"
             and os.getenv("MAGI2_T8_GATHER","1")!="0"
@@ -91,6 +92,12 @@ def report(cache):
     mode=getattr(cache,"fitq_resident_policy","off")
     result=dict(fitq_residency_active=mode,fitq_row_holdback=getattr(cache,"fitq_row_holdback",0))
     result.update(getattr(cache,"fitq_auto_info",{}))
+    if getattr(cache,"fitq_cache_backend",None):
+        result["fitq_cache_backend"] = cache.fitq_cache_backend
+    if getattr(cache,"fitq_cache_reason",None):
+        result["fitq_cache_reason"] = cache.fitq_cache_reason
+    elif mode=="off" and result.get("fitq_auto_limit_bytes",7*GIB)<7*GIB:
+        result["fitq_cache_reason"] = "权重缓存上限不足 7 GiB，优先保留主干"
     if mode=="off":return result
     layers=list(cache.row_layers.values())
     ready=used=capacity=0

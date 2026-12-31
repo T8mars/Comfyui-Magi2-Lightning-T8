@@ -10,19 +10,33 @@
 
 竹院倒茶 · 纯文本生成 · 848×480 · 完整 8 步 · 无加速 LoRA
 
-[有声原片](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4) · [同款工作流](example_workflows/benchmarks/tea-sage-sol.json) · [节点图](docs/media/tea-canvas.png)
+[有声原片](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4)
 
-## 工作流界面
+## v1.3.0 · Linux 自动专家缓存与 7 份中文工作流
 
-**竹院倒茶 · FITQ 2.25bpw**　按从左到右的顺序设置缓存、提示词和采样参数。右侧保存节点显示本次测试的原片。
+**64 GB 内存、5 秒日常镜头从 97 开始。** 32 GB 内存或同时运行其他任务选 82。10 秒速度优先选 83，想少读盘选 98。七份都用 FITQ 1.35bpw，保留原文件名。设备建议、操作说明和节点标题写进了画布。
 
-![ComfyUI 完整画布，包含权重加载、音视频联合采样、解码和输出预览](docs/media/tea-canvas.png)
+[Linux 与云端设置](docs/linux.md) · [修订版 DMD2 v3 与实验版 v4](docs/dmd2.md) · [可导入的工作流图册](docs/workflow-images.md)
 
-[下载 35 张可导入的工作流 PNG](docs/workflow-images.md) · [1.35 低显存](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/71.png) · [双 LoRA](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/73.png) · [原生 KSampler 双图](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/78.png)
+[![97 号 · ComfyUI 自动专家缓存工作流](docs/media/workflows/97.png)](docs/media/workflows/97.png)
 
-保存 PNG 原图后拖入 ComfyUI。图内含参数和连线，模型按[目录图](docs/model-layout.md)单独放置。
+| 用途 | 建议内存 · 显存 | 可导入文件 |
+|---|---|---|
+| **97**　5 秒 · 自动专家缓存 | 64 GB · 12 GB | [JSON](example_workflows/97_T8_FITQ_1.35_自动专家缓存_INT8_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/97.png) |
+| **82**　5 秒 · 低内存 | 32 GB · 12 GB | [JSON](example_workflows/82_T8_FITQ_1.35_INT8_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) |
+| **83**　10 秒 · 低内存 | 32 GB · 16 GB | [JSON](example_workflows/83_T8_FITQ_1.35_INT8_480P_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/83.png) |
+| **98**　10 秒 · 减少重复读取 | 64 GB · 16 GB | [JSON](example_workflows/98_T8_FITQ_1.35_自动专家缓存_INT8_480P_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/98.png) |
+| **86**　双图 · KSampler · 可选 LoRA | 32 GB · 16 GB | [JSON](example_workflows/86_T8_FITQ_1.35_INT8_首尾BF16_KSampler_双图_LoRA_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/86.png) |
+| **91**　3 秒预览 · Sage + SOL | 64 GB · 24 GB | [JSON](example_workflows/91_T8_FITQ_1.35_INT8_Sage_SOL_480P_3秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/91.png) |
+| **102**　动作对比 · 256×144 · 8/16/25 步 | 32 GB · 16 GB | [JSON](example_workflows/102_T8_FITQ_1.35_动作_同镜8-16-25步_256x144_自动缓存.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/102.png) |
 
-## v1.2.0 · 自动专家缓存
+重启 ComfyUI，打开示例模板，或把 JSON、PNG 原图拖入画布。硬件数字供起步参考，12 GB 档通过大显卡限制分配器测试。保持预取开启，读取方式选 `auto_nvme`。Linux 的 `fitq_auto` 会参考容器可用内存。Linux 已验证真实分片的 CPU 读取和命中，以下整段 GPU 数据来自 Windows。
+
+**86** 可选自己的两张图，也可把 [sample_inputs](sample_inputs/) 里的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`。LoRA 强度默认 0。**102** 默认连续生成三段低分辨率动作对照。其余工作流默认完整 8 步。
+
+追求细节先用 `sage_fine`。想再快些可试 `sage_sol_fast`，它保留首尾的 Sage 计算，中间步骤采用稀疏注意力，可能改变运动细节。缓存上限只约束权重缓存。
+
+## FITQ 1.35 · 内存与速度
 
 **64 / 128 GB 内存**先试 [97 · 5 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/97.png) 或 [98 · 10 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/98.png)。保持 `fitq_auto` 和 `ram_cache_gb = -1`，按采样时可用内存分配，内存紧张时尝试回收。**32 GB 或多任务**先试 [82](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) / [83](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/83.png)，缓存上限 4 GiB。
 
@@ -33,7 +47,7 @@
 
 以上为 FITQ 1.35bpw、480p、完整 8 步，RTX 5090 Laptop 24 GB、64 GB 内存，各档实测一次。128 GB 仅核验容量规划。[设置和完整对照](docs/fitq-cache.md) · [逐步计时](docs/fitq-480p.json)
 
-## v1.1.0 · FITQ 1.35 与可选加速
+## FITQ 1.35 与可选加速
 
 在本机 480p、5 秒、8 步文戏中，1.35 的 INT8 采样用时从 **665.3 秒降到 592.1 秒**，省时 **11.0%**。只换到 99.17 GB 的小模型，分片读取量减少 **41.5%**，采样时间减少 **3.2%**。
 
@@ -45,7 +59,7 @@
 
 848×480，20 fps，Sage Fine，种子 42，4 GiB 主机缓存，RTX 5090 Laptop 24 GB，单次实测。1.35 原生组文本编码启动较慢，比较采样请看 8 步一栏。PyTorch 分配器限额 10.5 GiB。点击表内模型名试听原片。
 
-[82 · INT8 工作流](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) · [84 · 首尾保留原生精度](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/84.png) · [INT8、FP8、专家融合和 QK + RoPE 实测](docs/fitq-precision.md)
+[INT8、FP8、专家融合和 QK + RoPE 实测](docs/fitq-precision.md)
 
 ## 同机实测
 
@@ -62,7 +76,7 @@
 
 ## 安装与权重
 
-优先使用 Windows、支持 BF16 的 NVIDIA 显卡和本地 NVMe。测试环境为 Python 3.12、PyTorch 2.13 CUDA 13.0。沿用 ComfyUI 的 PyTorch 2.8+ 和匹配的 torchvision。加速工作流需要匹配的 Triton，Windows 实测使用 `triton-windows` 3.7.1.post27。
+建议使用支持 BF16 的 NVIDIA 显卡和本地 NVMe。Windows 实测环境为 Python 3.12、PyTorch 2.13 CUDA 13.0。沿用 ComfyUI 的 PyTorch 2.8+ 和匹配的 torchvision。加速工作流需要匹配的 Triton，Windows 实测使用 `triton-windows` 3.7.1.post27。
 
 在 [ComfyUI Manager](https://registry.comfy.org/nodes/magi2-lightning-t8) 搜索 `magi2-lightning-t8`，认准发布者 `t8star`。手动安装可在 ComfyUI 根目录使用同一 Python 环境运行以下命令。
 
@@ -103,28 +117,6 @@ python tools/build_win_io.py
 ![ComfyUI 模型放置结构，包含 FITQ、INT4、GGUF、视觉组件、VAE 和 LoRA](docs/media/model-layout-zh.png)
 
 **[查看每个文件的下载地址、保存位置和校验方法](docs/model-layout.md)**
-
-## 选择工作流
-
-重启 ComfyUI，将画布 JSON 拖入窗口，选好权重后运行。调用接口用相邻的 `api/` 目录。
-
-- **FITQ 2.25** · [64 低显存 5 秒](example_workflows/64_T8_FITQ_低显存_480P_5秒.json) / [65 低显存 10 秒](example_workflows/65_T8_FITQ_低显存_480P_10秒.json)。默认使用 8 GiB 主机权重缓存和实验性 20 fps。
-- **FITQ 1.35** · [71 小模型 5 秒](example_workflows/FITQ-1.35/71_T8_FITQ_1.35bpw_低显存_480P_5秒_内存缓存4GiB.json) · [分片指南](docs/fitq-135.md)。5 秒文戏已实测，4 GiB 主机权重缓存。体积减少约 35%，显存节省随场景变化。
-- **参考与 LoRA** · [双图](example_workflows/45_T8_FITQ_双图8步.json) · [图、视频、声音](example_workflows/04_T8_图视频音混参.json) · [原生 KSampler + LoRA](example_workflows/43_T8_原生KSampler_双图与LoRA.json) · [全部工作流](example_workflows/)
-
-追求细节先用 `sage_fine`。想再快些可试 `sage_sol_fast`，它保留首尾的 Sage 计算，中间步骤采用稀疏注意力，可能改变运动细节。缓存上限只约束权重缓存。
-
-### 界面细节与接线
-
-点击下图查看完整画布。双图示例先把 [sample_inputs](sample_inputs/) 中的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`，也可以直接选择自己的图片。
-
-| [71 · 低显存加载](example_workflows/FITQ-1.35/71_T8_FITQ_1.35bpw_低显存_480P_5秒_内存缓存4GiB.json) | [73 · 双 LoRA 叠加](example_workflows/FITQ-1.35/73_T8_FITQ_1.35bpw_低显存_双LoRA_480P_5秒_内存缓存4GiB.json) |
-|---|---|
-| [![低显存缓存与模型选择](docs/media/low-memory.png)](docs/media/low-full.png) | [![两个可选的 LoRA 节点](docs/media/loras.png)](docs/media/loras-full.png) |
-
-| [77 · 双图参考顺序](example_workflows/FITQ-1.35/77_T8_FITQ_1.35bpw_双图多参_2秒_内存缓存4GiB.json) | [78 · 原生 KSampler 接线](example_workflows/FITQ-1.35/78_T8_FITQ_1.35bpw_原生KSampler_双图_LoRA_2秒_内存缓存4GiB.json) |
-|---|---|
-| [![两张示例图与多参节点](docs/media/reference.png)](docs/media/reference-full.png) | [![LoRA 与原生联合采样](docs/media/native.png)](docs/media/native-full.png) |
 
 ## 来源与许可
 

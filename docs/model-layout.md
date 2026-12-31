@@ -50,9 +50,9 @@ GGUF 需要分词器。保留完整的 `qwen35-vision/`，其中包含分词器�
 
 ## 3 · 可选 LoRA 与示例输入
 
-将 MAGI-2 LoRA 的 `.safetensors` 文件放入 `ComfyUI/models/loras/`。重启 ComfyUI，在 LoRA 节点选择文件并设置非零强度。73、74 号模板默认两个 LoRA 都关闭。
+将 MAGI-2 LoRA 的 `.safetensors` 放入 `ComfyUI/models/loras/`。重启后在 [86 号](media/workflows/86.png) 选择文件，设置非零强度。多份可串联。[DMD2 版本、校验与接线](dmd2.md)
 
-参考工作流需要输入素材。将 [sample_inputs](../sample_inputs/) 下所需文件复制到 `ComfyUI/input/` 或在加载节点里选择自己的素材。77 和 78 用 `aviator.jpg`、`fox.jpg`，04 用 `aviator.jpg`、`motion.mp4`、`sound.wav`。
+86 号可以直接上传两张图片，或把 [sample_inputs](../sample_inputs/) 中的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`。
 
 **验证**　在节点目录运行以下命令。验证 2.25 时将参数改为 `--bpw 2.25`。若缺少组件，请重新运行对应的下载命令。
 

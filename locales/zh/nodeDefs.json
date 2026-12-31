@@ -1,0 +1,497 @@
+{
+  "T8MAGI2BlockSwap": {
+    "inputs": {
+      "experts_per_batch": {
+        "name": "每批专家数"
+      },
+      "token_chunk": {
+        "name": "每块词元数"
+      },
+      "prefetch": {
+        "name": "预取权重"
+      },
+      "fast_grouped_mm": {
+        "name": "分组矩阵加速"
+      },
+      "ram_cache_gb": {
+        "name": "内存缓存上限（GiB）"
+      },
+      "vram_cache_gb": {
+        "name": "显存缓存上限（GiB）"
+      },
+      "int4_kernel": {
+        "name": "计算内核（仅 INT4）"
+      },
+      "attention": {
+        "name": "注意力算法"
+      },
+      "io_profile": {
+        "name": "读取方式"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "内存设置"
+      }
+    }
+  },
+  "T8MAGI2ExpertPolicy": {
+    "inputs": {
+      "swap": {
+        "name": "内存设置"
+      },
+      "expert_policy": {
+        "name": "专家路由"
+      },
+      "io_window": {
+        "name": "读取窗口"
+      },
+      "ram_policy": {
+        "name": "缓存策略"
+      },
+      "projection_policy": {
+        "name": "投影方式"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "内存设置"
+      }
+    }
+  },
+  "T8MAGI2FITQPrecision": {
+    "inputs": {
+      "swap": {
+        "name": "内存设置"
+      },
+      "dense": {
+        "name": "稠密层精度"
+      },
+      "experts": {
+        "name": "专家层精度"
+      },
+      "qk_rope": {
+        "name": "归一化与旋转编码"
+      },
+      "window": {
+        "name": "生效步段"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "内存设置"
+      }
+    }
+  },
+  "T8MAGI2NativeLoader": {
+    "inputs": {
+      "swap": {
+        "name": "内存设置"
+      },
+      "references": {
+        "name": "参考素材"
+      },
+      "vision_cache": {
+        "name": "视觉缓存"
+      },
+      "prompt_cache": {
+        "name": "提示词缓存"
+      },
+      "model": {
+        "name": "模型"
+      },
+      "text_encoder": {
+        "name": "文本编码器"
+      },
+      "keep_cache": {
+        "name": "保留缓存"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "文本编码器"
+      }
+    }
+  },
+  "T8MAGI2NativeSampler": {
+    "inputs": {
+      "model": {
+        "name": "模型"
+      },
+      "positive": {
+        "name": "正面条件"
+      },
+      "first_frame": {
+        "name": "首帧图像"
+      },
+      "ref_latents": {
+        "name": "参考特征"
+      },
+      "width": {
+        "name": "宽度"
+      },
+      "height": {
+        "name": "高度"
+      },
+      "seconds": {
+        "name": "时长（秒）"
+      },
+      "fps": {
+        "name": "帧率"
+      },
+      "steps": {
+        "name": "采样步数"
+      },
+      "seed": {
+        "name": "随机种子"
+      },
+      "acceleration": {
+        "name": "采样方式"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "采样结果"
+      },
+      "1": {
+        "name": "运行报告"
+      }
+    }
+  },
+  "T8MAGI2NativeVAELoader": {
+    "inputs": {
+      "samples": {
+        "name": "采样结果"
+      },
+      "video_decoder": {
+        "name": "视频解码器"
+      },
+      "audio_decoder": {
+        "name": "音频解码器"
+      },
+      "tile_size": {
+        "name": "分块尺寸"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频特征"
+      },
+      "1": {
+        "name": "视频解码器"
+      },
+      "2": {
+        "name": "音频特征"
+      },
+      "3": {
+        "name": "音频解码器"
+      },
+      "4": {
+        "name": "帧率"
+      }
+    }
+  },
+  "T8MAGI2MultiReference": {
+    "inputs": {
+      "references": {
+        "name": "参考素材"
+      },
+      "image_1": {
+        "name": "图片 1"
+      },
+      "image_2": {
+        "name": "图片 2"
+      },
+      "image_3": {
+        "name": "图片 3"
+      },
+      "image_4": {
+        "name": "图片 4"
+      },
+      "image_5": {
+        "name": "图片 5"
+      },
+      "image_6": {
+        "name": "图片 6"
+      },
+      "video_1": {
+        "name": "视频 1"
+      },
+      "track_1": {
+        "name": "视频原声 1"
+      },
+      "video_2": {
+        "name": "视频 2"
+      },
+      "track_2": {
+        "name": "视频原声 2"
+      },
+      "audio_1": {
+        "name": "音频 1"
+      },
+      "audio_2": {
+        "name": "音频 2"
+      },
+      "order": {
+        "name": "素材顺序"
+      },
+      "include_video_audio": {
+        "name": "保留视频原声"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考素材"
+      },
+      "1": {
+        "name": "运行报告"
+      }
+    }
+  },
+  "T8MAGI2ReferencePrompt": {
+    "inputs": {
+      "references": {
+        "name": "参考素材"
+      },
+      "prompt": {
+        "name": "提示词"
+      },
+      "strict": {
+        "name": "严格检查"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "提示词"
+      },
+      "1": {
+        "name": "运行报告"
+      }
+    }
+  },
+  "T8MAGI2ReferencePreview": {
+    "inputs": {
+      "references": {
+        "name": "参考素材"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考预览"
+      },
+      "1": {
+        "name": "运行报告"
+      }
+    }
+  },
+  "T8MAGI2EncodeReferences": {
+    "inputs": {
+      "references": {
+        "name": "参考素材"
+      },
+      "vision_cache": {
+        "name": "视觉缓存"
+      },
+      "vae": {
+        "name": "编解码器"
+      },
+      "audio_decoder": {
+        "name": "音频解码器"
+      },
+      "image_budget": {
+        "name": "图像分辨率"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "参考特征"
+      }
+    }
+  },
+  "T8MAGI2NativeLoRA": {
+    "inputs": {
+      "model": {
+        "name": "模型"
+      },
+      "lora_name": {
+        "name": "选择微调模型"
+      },
+      "strength": {
+        "name": "微调强度"
+      },
+      "strict": {
+        "name": "严格检查"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "运行报告"
+      }
+    }
+  },
+  "T8MAGI2KSamplerPrepare": {
+    "inputs": {
+      "model": {
+        "name": "模型"
+      },
+      "first_frame": {
+        "name": "首帧图像"
+      },
+      "ref_latents": {
+        "name": "参考特征"
+      },
+      "width": {
+        "name": "宽度"
+      },
+      "height": {
+        "name": "高度"
+      },
+      "seconds": {
+        "name": "时长（秒）"
+      },
+      "fps": {
+        "name": "帧率"
+      },
+      "noise_mode": {
+        "name": "噪声方式"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "负面条件"
+      },
+      "2": {
+        "name": "初始特征"
+      }
+    }
+  },
+  "T8MAGI2JointResult": {
+    "inputs": {
+      "model": {
+        "name": "模型"
+      },
+      "latent": {
+        "name": "采样特征"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "采样结果"
+      },
+      "1": {
+        "name": "运行报告"
+      }
+    }
+  },
+  "T8MAGI2ComfyLoader": {
+    "inputs": {
+      "swap": {
+        "name": "内存设置"
+      },
+      "model": {
+        "name": "模型"
+      },
+      "keep_cache": {
+        "name": "保留缓存"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型"
+      }
+    }
+  },
+  "T8MAGI2PromptList": {
+    "inputs": {
+      "references": {
+        "name": "参考素材"
+      },
+      "ref_latents": {
+        "name": "参考特征"
+      },
+      "vision_cache": {
+        "name": "视觉缓存"
+      },
+      "prompt_cache": {
+        "name": "提示词缓存"
+      },
+      "text_encoder": {
+        "name": "文本编码器"
+      },
+      "prompts": {
+        "name": "分镜提示词"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "分镜列表"
+      }
+    }
+  },
+  "T8MAGI2MixedStepSampler": {
+    "inputs": {
+      "model": {
+        "name": "模型"
+      },
+      "shots": {
+        "name": "分镜列表"
+      },
+      "first_frame": {
+        "name": "首帧图像"
+      },
+      "width": {
+        "name": "宽度"
+      },
+      "height": {
+        "name": "高度"
+      },
+      "seconds": {
+        "name": "时长（秒）"
+      },
+      "fps": {
+        "name": "帧率"
+      },
+      "layout": {
+        "name": "排列方式"
+      },
+      "step_counts": {
+        "name": "对照步数"
+      },
+      "seed": {
+        "name": "随机种子"
+      },
+      "shot_sizes": {
+        "name": "分镜尺寸"
+      },
+      "selected_outputs": {
+        "name": "输出编号"
+      },
+      "shot_cache_mib": {
+        "name": "分镜缓存（MiB）"
+      },
+      "shot_profiles": {
+        "name": "分镜设置"
+      },
+      "reuse_steps": {
+        "name": "复用采样步骤"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "采样结果"
+      },
+      "1": {
+        "name": "运行报告"
+      }
+    }
+  }
+}

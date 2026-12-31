@@ -174,8 +174,23 @@ class HeadBank:
 
 
 class Reader(BankReader):
+    def set_head_routes(self, head, width, counts):
+        if self._rows is not None or not self._fds:
+            return
+        owner = self.gate.row_owner
+        if width != 256 or len(counts) != width or not 0 <= head < 16:
+            return
+        if getattr(owner, "fitq_resident_policy", "") == "heads":
+            # These are allocation hints. Only rows actually requested by the
+            # router can be filled, and each plane is published independently.
+            hints = [(h, h*width, (h+1)*width, [1]*width, 0, width) for h in range(16)]
+        else:
+            hints = [(head, head*width, (head+1)*width, counts, 0, sum(counts))]
+        self.set_routes(hints)
+        self._routes.clear()
+
     def set_routes(self, schedule):
-        if (not self.pool or not self._fds or self._staging.io_profile != "windows_nvme"
+        if (not self.pool or not self._fds or self._staging.io_profile not in ("windows_nvme", "linux_pread")
                 or os.getenv("MAGI2_T8_GATHER","1") == "0"):
             return
         from .t8_gather import runs
@@ -331,7 +346,7 @@ def _plan_scales(handle,path,cache, *, compact=None):
                 and 1024**2 <= b-a <= min(available,MAX_BYTES)):
             cache._gpu_keys.add(key)
             available -= b-a
-    if cache._gpu_keys and os.getenv("MAGI2_T8_BULK_CACHE","1") != "0":
+    if cache._gpu_keys and cache.direct_cache and os.getenv("MAGI2_T8_BULK_CACHE","1") != "0":
         cache.bulk = BulkCache()
         cache.bulk.fill(cache,path,handle)
     return reserve
@@ -349,9 +364,11 @@ def cache_core(handle, path, cache, interrupt, options):
 
 
 def _load_core_budgeted(handle,path,cache,interrupt,options):
-    planned = cache.direct_cache and options.prefetch and cache.device.type == "cuda"
+    linux_rows = (getattr(cache, "fitq_pread", False) and
+                  getattr(cache, "fitq_resident_policy", "off") != "off")
+    planned = (cache.direct_cache or linux_rows) and options.prefetch and cache.device.type == "cuda"
     from . import t8_bf_store as bc
-    lean = planned and options.ram_policy=="fitq_stream"
+    lean = planned and not linux_rows and options.ram_policy=="fitq_stream"
     if lean:
         from . import t8_core_read
         t8_core_read.reserve(handle,path,cache)

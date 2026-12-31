@@ -1,10 +1,10 @@
-"""Validate template 00, load local media and build the preview in memory.
+"""Validate local media and build the reference preview in memory.
 
 Run from a Python environment containing ComfyUI's dependencies:
     python tools/check_cpu_workflow.py --comfy-root PATH --input-dir PATH
 
 The input folder should contain aviator.jpg and fox.jpg, or override them with
---image and --second. To also exercise template 04's reference branch, supply
+--image and --second. To also exercise the video and audio reference branch, supply
 --video motion.mp4 --audio sound.wav. No server, checkpoints or video render.
 """
 from __future__ import annotations
@@ -12,14 +12,16 @@ from __future__ import annotations
 import argparse
 import asyncio
 import importlib.util
-import json
 import os
 from pathlib import Path
 import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-API = ROOT / "example_workflows" / "api"
+if __package__:
+    from ._workflow_cases import probe
+else:
+    from _workflow_cases import probe
 PREVIEW = {
     "LoadImage", "LoadVideo", "LoadAudio", "T8MAGI2MultiReference",
     "T8MAGI2ReferencePrompt", "T8MAGI2ReferencePreview", "PreviewAny", "PreviewImage",
@@ -27,8 +29,7 @@ PREVIEW = {
 
 
 def run(number, args, registry, validate):
-    path = next(API.glob(f"{number}_*_api.json"))
-    graph = json.loads(path.read_text(encoding="utf-8"))
+    graph = probe(number)
     if number == "04":
         graph = {k: v for k, v in graph.items() if v["class_type"] in PREVIEW and k != "20"}
         graph["9"]["inputs"]["file"] = args.video
@@ -41,7 +42,7 @@ def run(number, args, registry, validate):
     ok, error, outputs, node_errors = asyncio.run(validate("t8-" + number, graph, None))
     if not ok or node_errors:
         raise ValueError((error, node_errors))
-    print(path.name, "reference outputs", sorted(outputs))
+    print("Probe", number, "reference outputs", sorted(outputs))
     results = {}
     for uid, op in graph.items():
         kind = op["class_type"]

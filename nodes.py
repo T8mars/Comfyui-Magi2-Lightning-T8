@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 import time
 from contextlib import contextmanager
 from dataclasses import replace
@@ -316,8 +317,8 @@ class MAGI2BlockSwap:
                            "sparse_50", "sparse_80", "sparse_95",
                            "qk_int8_50", "qk_int8_80", "qk_int8_95"], {"default": "dense",
                 "tooltip": "dense 为默认。sage_triton 按块量化，sage_fine 逐 token 量化，sage_av 前两步 dense，之后只量化视觉之间的注意力，保护音频、文本和首帧条件。sage_av_hadamard 在 sage_av 量化前对 Q、K 残差做同一正交变换。这四种和 qk_int8 都保留所有块，使用本地 Triton。sage2 需外部扩展。sage_sol 首尾使用 Sage，中间使用 Sol，sage_sol_fast 的中段筛选更强。sol_balanced / sol_fast 从第 3 步动态筛选，保护首帧条件、声音、文本与参考块。_50、_80、_95 是固定稀疏率。稀疏会影响动作与细节，短片不足 4096 个生成视频 token 时用 dense。"}),
-            "io_profile": (["system","windows_nvme","buffered"], {"default": "system",
-                "tooltip": "system 沿用启动设置。windows_nvme 在 Windows 本地固态盘尝试异步直读、增加缓存和提前传输，需开启 prefetch。buffered 关闭这些实验项。"}),
+            "io_profile": (["system","windows_nvme","buffered","auto_nvme","linux_pread"], {"default": "system",
+                "tooltip": "推荐 auto_nvme。Windows 使用异步直读，Linux 用 pread 读取 FITQ 专家。旧工作流的 windows_nvme 可在 Linux 沿用。启用预取后生效。system 沿用系统设置，buffered 关闭加速。"}),
         }}
 
     def settings(self, experts_per_batch, token_chunk, prefetch, fast_grouped_mm, ram_cache_gb=-1,
@@ -326,6 +327,10 @@ class MAGI2BlockSwap:
 
         options = requested_limits(experts_per_batch, token_chunk, prefetch, fast_grouped_mm,
                                    ram_cache_gb, vram_cache_gb)
+        if io_profile == "auto_nvme":
+            io_profile = "linux_pread" if sys.platform.startswith("linux") else "windows_nvme"
+        elif io_profile == "linux_pread" and not sys.platform.startswith("linux"):
+            raise ValueError("linux_pread 只在 Linux 上可用。跨平台工作流请选 auto_nvme。")
         return (replace(options, int4_kernel=int4_kernel, attention=attention, io_profile=io_profile),)
 
 
@@ -373,10 +378,10 @@ class MAGI2ExpertPolicy:
                 "tooltip": "full 完整计算模型选中的专家。其余选项根据路由权重筛选，按顺序逐渐增加省略比例。不同分镜独立判断。"}),
             "io_window": (["auto", "standard", "exact", "wide128", "wide256"], {
                 "default": "auto",
-                "tooltip": "仅 Windows NVMe 预取。standard 使用原批次。exact 合并读取并保持原计算顺序。wide128 和 wide256 增加内存和显存用量。auto 为完整路由选择 standard，为精简路由选择 exact。"}),
+                "tooltip": "Windows NVMe 或 Linux FITQ 预取。standard 使用原批次。exact 合并读取并保持原计算顺序。wide128 和 wide256 增加内存和显存用量。auto 为完整路由选择 standard，为精简路由选择 exact。"}),
             "ram_policy": (["standard", "hot_rows", "compressed", "rotating_rows", "fitq_stream", "fitq_auto", "fitq_resident", "fitq_frequent"], {
                 "default": "standard",
-                "tooltip": "仅 Windows NVMe 预取。standard 缓存完整权重，hot_rows 优先保留首轮常用专家。rotating_rows 合并首轮读取，逐轮更新缓存，可配合 per_clip。compressed 无损压缩内存中的专家，首轮有额外开销。fitq_stream 为单独的 FITQ 模型预读共享层，并尝试无损压缩 BF16 矩阵。fitq_auto 根据实时可用内存自动设置连续专家缓存，内存紧张时释放部分缓存。显存与预取中的 ram_cache_gb 设为 -1 可自动选上限，0 关闭主机缓存，正数为上限。fitq_resident 手动优先保留连续专家，fitq_frequent 按首步频率选择。"}),
+                "tooltip": "推荐使用 auto_nvme 和预取。Linux 支持 FITQ 自动、连续和频率缓存。Windows 另有如下选项。standard 缓存完整权重，hot_rows 优先保留首轮常用专家。rotating_rows 合并首轮读取，逐轮更新缓存，可配合 per_clip。compressed 无损压缩内存中的专家，首轮有额外开销。fitq_stream 为单独的 FITQ 模型预读共享层，并尝试无损压缩 BF16 矩阵。fitq_auto 根据实时可用内存自动设置连续专家缓存，内存紧张时释放部分缓存。显存与预取中的 ram_cache_gb 设为 -1 可自动选上限，0 关闭主机缓存，正数为上限。fitq_resident 手动优先保留连续专家，fitq_frequent 按首步频率选择。"}),
         }, "optional": {
             "projection_policy": (["packed", "per_clip"], {
                 "default": "packed",
@@ -385,9 +390,12 @@ class MAGI2ExpertPolicy:
 
     def settings(self, swap, expert_policy="full", io_window="auto", ram_policy="standard",
                  projection_policy="packed"):
+        if (ram_policy == "fitq_auto" and swap.io_profile == "system"
+                and sys.platform.startswith("linux")):
+            swap = replace(swap, io_profile="linux_pread")
         if (io_window not in ("auto","standard") or ram_policy != "standard") and (
-                swap.io_profile != "windows_nvme" or not swap.prefetch):
-            raise ValueError("请在显存与预取节点启用 prefetch 并选择 windows_nvme，或保留默认读取和内存选项。")
+                swap.io_profile not in ("windows_nvme","linux_pread") or not swap.prefetch):
+            raise ValueError("请启用预取并选择 auto_nvme。旧工作流可继续使用 windows_nvme。")
         resident = {"fitq_auto":"auto", "fitq_resident":"heads", "fitq_frequent":"frequency"}.get(ram_policy,"off")
         return (replace(swap, expert_policy=expert_policy, io_window=io_window, fitq_residency=resident,
                         ram_policy="fitq_stream" if resident!="off" else ram_policy,
@@ -531,20 +539,27 @@ class MAGI2LoRA:
     RETURN_TYPES = ("MAGI2_MODEL", "STRING")
     RETURN_NAMES = ("model", "report")
     FUNCTION = "apply"
-    DESCRIPTION = "直接读取 MAGI-2 482B 投影 LoRA。支持三模态和共享矩阵，可串联。强度为 0 时旁路。"
+    DESCRIPTION = "读取 MAGI-2 投影 LoRA，可串联。原版 DMD2 v3 g0042 经文件校验后自动排除易引起色斑的四层。强度 0 旁路。"
 
     @classmethod
     def INPUT_TYPES(cls):
-        default = "magi2_dmd2_v3_4-6step_WIP_g0042.safetensors"
+        if __package__:
+            from .backend.t8_dmd import CLEAN_NAME, G0042
+        else:
+            from backend.t8_dmd import CLEAN_NAME, G0042
+        default = G0042
         try:
             import folder_paths
             names = [n for n in folder_paths.get_filename_list("loras") if n.lower().endswith(".safetensors")]
         except (ImportError, AttributeError, KeyError):
             names = []
+        if CLEAN_NAME in names:
+            default = CLEAN_NAME
         return {"required": {
             "model": ("MAGI2_MODEL",),
             "lora_name": (sorted(names, key=lambda n:(n != default, "magi2" not in n.lower(), n)) or [default],),
-            "strength": ("FLOAT", {"default":1.0, "min":-10.0, "max":10.0, "step":0.01}),
+            "strength": ("FLOAT", {"default":1.0, "min":-10.0, "max":10.0, "step":0.01,
+                "tooltip":"设为 0 关闭。DMD2 建议强度 1.0，先试 6 或 8 步。对照原生采样时关闭。"}),
             "strict": ("BOOLEAN", {"default":True, "tooltip":"拒绝无法识别的键。关闭后在报告中列出跳过项。形状不符仍会报错。"}),
         }}
 

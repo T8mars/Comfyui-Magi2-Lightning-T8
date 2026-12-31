@@ -24,7 +24,8 @@ def load(name, path):
     return mod
 
 
-builder = load("_t8_workflow_builder", ROOT / "tools" / "make_workflows.py")
+builder = load("_t8_workflow_builder", ROOT / "tools" / "_workflow_cases.py")
+recommended = load("_t8_workflow_api", ROOT / "tools" / "make_workflows.py")
 package = load("_t8_workflow_plugin", ROOT / "__init__.py")
 
 
@@ -33,8 +34,14 @@ def read(path):
 
 
 def pairs():
-    for name, mode, _ in builder.EXAMPLES:
-        yield mode, read(WORKFLOWS / f"{name}.json"), read(WORKFLOWS / "api" / f"{name}_api.json")
+    for args in builder.EXAMPLES:
+        yield args[1], *builder.build(*args)
+
+
+def all_pairs():
+    yield from pairs()
+    for path, graph in recommended.canvases():
+        yield path.stem, graph, recommended.as_prompt(graph)
 
 
 class WorkflowTests(unittest.TestCase):
@@ -66,19 +73,40 @@ class WorkflowTests(unittest.TestCase):
             self.assertIs(item, latent)
             self.assertIs(embeds, features[i])
 
-    def test_generated_pairs_are_current(self):
-        names = {name for name, _, _ in builder.EXAMPLES}
-        self.assertEqual(names, {p.stem for p in WORKFLOWS.glob("*.json")})
-        self.assertEqual({n + "_api" for n in names}, {p.stem for p in (WORKFLOWS / "api").glob("*.json")})
-        ids = set()
-        for example, (_, graph, api) in zip(builder.EXAMPLES, pairs()):
-            with self.subTest(name=example[0]):
-                self.assertEqual(builder.build(*example), (graph, api))
-                ids.add(UUID(graph["id"]))
-        self.assertEqual(len(ids), len(names))
+    def test_only_recommended_canvases_are_installed(self):
+        paths = list(recommended.canvases())
+        self.assertEqual(len(paths), 7)
+        self.assertEqual(len({UUID(g["id"]) for _, g in paths}), 7)
+        for number, (p, graph) in zip((82, 83, 86, 91, 97, 98, 102), paths):
+            with self.subTest(number=number):
+                self.assertTrue(p.name.startswith(f"{number}_"))
+                self.assertEqual(p.parent, WORKFLOWS)
+                api = recommended.example(number)
+                self.assertEqual(api["1"]["inputs"]["io_profile"], "auto_nvme")
+                self.assertTrue(api["1"]["inputs"]["prefetch"])
+                self.assertEqual(api["27"]["inputs"]["expert_policy"], "full")
+                self.assertEqual(api["2"]["inputs"]["model"], "MAGI-2-FITQ/1.35bpw")
+                self.assertEqual(api["27"]["inputs"]["ram_policy"] == "fitq_auto",
+                                 number in (97, 98, 102))
+                for n in graph["nodes"]:
+                    self.assertRegex(n["title"], r"[一-龥]")
+                    for port in n["inputs"] + n["outputs"]:
+                        self.assertRegex(port["label"], r"[一-龥]")
+                if number == 102:
+                    self.assertEqual(api["4"]["inputs"]["selected_outputs"], "1, 2, 3")
+                    self.assertEqual(api["4"]["inputs"]["step_counts"], "8, 16, 25")
+                elif number == 86:
+                    self.assertEqual(api["45"]["inputs"]["steps"], 8)
+                    self.assertEqual(api["22"]["inputs"]["strength"], 0)
+                    for uid in ("8", "9"):
+                        self.assertTrue((ROOT / "sample_inputs" / api[uid]["inputs"]["image"]).is_file())
+                else:
+                    self.assertEqual(api["4"]["inputs"]["steps"], 8)
+                    self.assertEqual(api["4"]["inputs"]["seconds"],
+                                     3 if number == 91 else 10 if number in (83, 98) else 5)
 
     def test_layout_and_links(self):
-        for mode, graph, api in pairs():
+        for mode, graph, api in all_pairs():
             with self.subTest(mode=mode):
                 by_id = {node["id"]: node for node in graph["nodes"]}
                 self.assertEqual(len(by_id), len(graph["nodes"]))
@@ -123,9 +151,15 @@ class WorkflowTests(unittest.TestCase):
     def test_t8_live_schema(self):
         # Preserve dropdown discovery behavior without opening actual model paths.
         reader=package.nodes.MAGI2RefModLoader._reader()
-        with patch.object(package.nodes, "_models", return_value={}), \
+        def installed(kind):
+            if kind == "model":
+                return dict.fromkeys(("MAGI-2-INT4-ConvRot", "MAGI-2-FITQ/2.25bpw", "MAGI-2-FITQ/1.35bpw"))
+            if kind == "text_encoder":
+                return {"Qwen3.5-27B-Q4_K_M.gguf": None}
+            return {}
+        with patch.object(package.nodes, "_models", side_effect=installed), \
              patch.object(reader,"names",return_value=["T8_aviator_fox.safetensors"]):
-            for mode, graph, api in pairs():
+            for mode, graph, api in all_pairs():
                 for n in graph["nodes"]:
                     if not n["type"].startswith("T8"):
                         continue

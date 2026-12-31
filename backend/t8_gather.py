@@ -10,7 +10,7 @@ import os
 
 def window(options, approximate=False):
     """Debug override first, then clip-local settings. Default full mode keeps its launch order."""
-    if (getattr(options,"io_profile",None) != "windows_nvme"
+    if (getattr(options,"io_profile",None) not in ("windows_nvme", "linux_pread")
             or not getattr(options,"prefetch",True)
             or os.getenv("MAGI2_T8_GATHER","1") == "0"):
         return "0"

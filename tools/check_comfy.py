@@ -12,19 +12,24 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 LORA_WORKFLOWS = (9, 10, 11, 12)
-RENDER_WORKFLOWS = (*range(1, 8), *LORA_WORKFLOWS, *range(13,22))
+if __package__:
+    from . import make_workflows, _workflow_cases
+else:
+    import make_workflows, _workflow_cases
+RENDER_WORKFLOWS = make_workflows.RECOMMENDED
 
 
 def example(number):
-    path, = (ROOT / "example_workflows/api").glob(f"{number:02d}_*.json")
-    return json.loads(path.read_text(encoding="utf-8"))
+    if number in RENDER_WORKFLOWS:
+        return make_workflows.example(number)
+    return _workflow_cases.probe(number)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=18793)
     parser.add_argument("--render", type=int, choices=RENDER_WORKFLOWS)
-    parser.add_argument("--lora", action="store_true", help="Check 09-12 LoRA load chains without sampling")
+    parser.add_argument("--lora", action="store_true", help="Check the LoRA load chains in memory without sampling")
     parser.add_argument("--out", type=Path, default=ROOT / "verification")
     parser.add_argument("--timeout", type=int, default=6 * 3600)
     args = parser.parse_args()
@@ -84,7 +89,7 @@ def main():
                 graph = {k:v for k,v in example(number).items() if int(k) in (1,2,22,23,24)}
                 history = run(f"lora-{number:02d}", graph)
                 report = json.loads(history["outputs"]["24"]["text"][0])
-                if report.get("total_targets") != 160:
+                if report.get("total_targets") != 144:
                     raise RuntimeError(f"Incomplete DMD2 coverage: {report}")
 
 

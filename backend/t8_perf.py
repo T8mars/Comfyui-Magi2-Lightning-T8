@@ -31,6 +31,10 @@ def _execution(stats):
                         f"独立解码 {stats.get('fitq_decode_calls',0)} 次，回退 {stats.get('fitq_fallbacks',0)} 次。")
         if stats.get("fitq_residency_requested"):
             auto=stats["fitq_residency_requested"]=="auto"
+            if stats.get("fitq_cache_backend") == "linux_pread":
+                messages.append("Linux pread 读取。统计的是文件请求量，可能命中系统页缓存。")
+                if stats.get("pread_retries"):
+                    messages.append(f"读取失败后改用映射副本 {stats['pread_retries']} 次。")
             if auto and "fitq_auto_limit_bytes" in stats:
                 messages.append(f"自动内存，可用 {stats['fitq_auto_available_bytes']/2**30:.2f} GiB，"
                                 f"权重缓存上限 {stats['fitq_auto_limit_bytes']/2**30:.2f} GiB。")
@@ -40,10 +44,12 @@ def _execution(stats):
                 messages.append(f"FITQ 专家常驻 {stats['fitq_row_ready_bytes']/2**30:.2f} GiB，"
                                 f"已装入 {stats['fitq_row_ready']} 份专家权重，覆盖 {stats['fitq_row_layers']} 层。"
                                 "这部分已包含在主机缓存内。")
+            elif stats.get("fitq_cache_reason"):
+                messages.append(f"当前未保留专家缓存，{stats['fitq_cache_reason']}。")
             elif auto and "fitq_auto_limit_bytes" in stats:
-                messages.append("当前未保留专家缓存，将继续按需读取。")
+                messages.append("当前未保留专家缓存，将继续按需读取。请检查剩余内存和预取缓冲区。")
             else:
-                messages.append("本轮未建立专家缓存。检查可用内存、预取和 Windows NVMe 设置。")
+                messages.append("本轮未建立专家缓存。检查可用内存、预取和 auto_nvme 设置。")
         for kind,label in (("dense","稠密层"),("experts","专家层")):
             requested=stats.get("fitq_"+kind+"_requested","bf16")
             if requested in ("int8","fp8"):

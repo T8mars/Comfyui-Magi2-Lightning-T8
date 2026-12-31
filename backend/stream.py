@@ -451,7 +451,7 @@ def _accumulator(src, options, k, d, gate):
     # in ascending expert order, carrying only one FP32 result per head.
     if (rule=="per_clip" and policy in ("hot_rows","fitq_stream")
             and k==8 and d==512 and 0<rows<=86016 and gate.fmt in ("fitq2","convrot_w4a4")
-            and getattr(options,"io_profile",None)=="windows_nvme"
+            and getattr(options,"io_profile",None) in ("windows_nvme", "linux_pread")
             and getattr(options,"expert_policy",None)=="full"
             and getattr(options,"int4_kernel","auto") in ("auto","unpack")
             and src.is_cuda and src.dtype==torch.bfloat16 and not torch.version.hip
@@ -522,7 +522,7 @@ def _heads_pipelined(moe, options, interrupt, reader, src, out, routing, bias, *
         batches = t8_gather.io_batches(reader,schedule,batch if join == "exact" else int(join))
     else:
         raw_spans = [(lo, hi) for _, lo, hi, _, _, _ in schedule]
-        if options.io_profile == "windows_nvme" and hasattr(reader, "set_routes"):
+        if options.io_profile in ("windows_nvme", "linux_pread") and hasattr(reader, "set_routes"):
             reader.set_routes(schedule)
         batches = reader.batches(raw_spans)
     cur_h = -1
@@ -600,6 +600,11 @@ def _heads(moe, options, interrupt, reader, src, out, routing, bias, *, limit=No
         elif gate.fmt == "fitq2":
             head = gate.encode(head,h)
         spans = [(h*E+i, h*E+j) for i, j in _active_spans(counts, batch)]
+        if (getattr(getattr(gate, "row_owner", None), "fitq_pread", False)
+                and reader.pool is not None and spans):
+            # A low-VRAM run learns one head at a time. Reserve a bounded prefix
+            # on the first head without changing its compute or transfer order.
+            reader.set_head_routes(h, E, counts)
         begin = 0
         # A small queue of CUDA events prevents an unbounded backlog of GPU staging buffers.
         events = []
@@ -909,6 +914,8 @@ class StreamingTransformer:
         if self.cache and (self.fitq or self.expert_banks):
             from .t8_cache_io import supported
             self.cache.direct_cache = supported(options.io_profile)
+            from .t8_fitq_linux import configure
+            configure(self.cache, options)
         elif self.cache and Path(root).name == "MAGI-2-INT4-ConvRot":
             self.cache.plan_int4(self.files[1:], options.io_profile, ram_policy=options.ram_policy)
             if not options.prefetch or os.getenv("MAGI2_T8_GATHER","1") == "0":

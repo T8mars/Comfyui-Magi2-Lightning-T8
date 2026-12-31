@@ -38,32 +38,11 @@ _PROGRESSIVE_EVICT_BYTES = 512 * 1024**2
 
 
 def _container_available(root=Path("/sys/fs/cgroup"), *, for_readahead=False):
-    """Bound cache growth by the pod's memory limit, including reclaimable cache."""
-    if not root.is_dir():
+    """Bound cache growth by the actual group, including delegated Linux mounts."""
+    if sys.platform != "linux" and not root.is_dir():
         return None
-    try:
-        # Docker with a private cgroup namespace exposes this process's limits
-        # at the mount root. Honour v1 mounts on older Linux hosts as well.
-        if (root / "memory.max").is_file():
-            limit = (root / "memory.max").read_text().strip()
-            if limit == "max":
-                return None
-            used = int((root / "memory.current").read_text())
-            reclaimable = "inactive_file"
-        else:
-            root = root / "memory"
-            limit = (root / "memory.limit_in_bytes").read_text()
-            used = int((root / "memory.usage_in_bytes").read_text())
-            reclaimable = "total_inactive_file"
-        stats = dict(row.split() for row in (root / "memory.stat").read_text().splitlines())
-        file_bytes = int(stats.get(reclaimable, 0))
-        # Only the read-ahead budget subtracts the current shard explicitly.
-        # Its pages can already have moved from inactive to active on first use.
-        if for_readahead:
-            file_bytes += int(stats.get(reclaimable.replace("inactive", "active"), 0))
-        return max(0, int(limit) - used + min(used, file_bytes))
-    except (OSError, ValueError):
-        return None
+    from .t8_cgroup import available
+    return available(root, for_readahead=for_readahead)
 
 
 def _available_ram(*, for_readahead=False):
@@ -282,7 +261,7 @@ class Swap:
             raise ValueError("Unknown MAGI-2 projection policy")
         if self.attention not in MODES:
             raise ValueError("Unknown T8 attention backend")
-        if self.io_profile not in ("system", "windows_nvme", "buffered"):
+        if self.io_profile not in ("system", "windows_nvme", "linux_pread", "buffered"):
             raise ValueError("Unknown T8 storage profile")
         if self.int4_kernel not in ("auto", "unpack", "fused", "approx", "w4a8", "dual8","aligned"):
             raise ValueError("Choose auto, unpack, fused, approx, w4a8, dual8 or aligned for the INT4 kernel")
@@ -1399,6 +1378,7 @@ class PinnedStaging:
         rotating = "1" if ram_policy == "rotating_rows" else "0"
         self.overlapped_batches = 0
         self.overlapped_retries = 0
+        self.pread_retries = 0
         self.unmapped_layers = 0
         self.direct_bytes = 0
         self.skipped_bytes = 0
@@ -1614,6 +1594,20 @@ class PinnedStaging:
                         # Keep gate/up, down and scales together. The staging
                         # worker submits bounded requests to their shared file.
                         overlapped.setdefault(fd, []).append((read_start, read_size, file_off, offset, t))
+                    elif direct and rows and t.ndim == 3 and isinstance(fd, int):
+                        from .t8_fitq_linux import read_rows
+                        try:
+                            if not read_rows(self, slab, offset, t, fd, file_off, rows, active, copy_pool):
+                                # Uncached heads still use the parallel POSIX reader.
+                                from .t8_fitq_linux import _fetch
+                                started = time.perf_counter()
+                                _fetch(_read_staged_file, fd, slab, [(offset, nb, file_off)],
+                                       copy_pool, nw, _PARALLEL_COPY_MIN_BYTES)
+                                self.account_read(nb, time.perf_counter() - started)
+                                self.pace_read(nb, started)
+                        except OSError:
+                            self.pread_retries += 1
+                            fallback_copies.append((offset, t))
                     elif direct:
                         if copy_pool is not None and read_size >= _PARALLEL_COPY_MIN_BYTES:
                             ch = ((read_size + nw - 1) // nw + 4095) & ~4095

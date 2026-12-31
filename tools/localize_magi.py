@@ -12,9 +12,9 @@ from pathlib import Path,PureWindowsPath
 import re
 
 if __package__:
-    from .make_workflows import Graph
+    from ._workflow_cases import Graph
 else:
-    from make_workflows import Graph
+    from _workflow_cases import Graph
 
 
 TYPES={"Magi2TextToVideoApi":"text","Magi2ImageToVideoApi":"frame","Magi2ReferenceToVideoApi":"refs"}

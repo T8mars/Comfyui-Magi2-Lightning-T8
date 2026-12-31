@@ -121,10 +121,18 @@ def read(path, strength=1., strict=True):
     path = Path(path)
     if path.suffix.lower() != ".safetensors":
         raise ValueError("MAGI-2 LoRA requires a .safetensors file")
+    from . import t8_dmd
+    # The author reused the g0042 filename. The revised 288 tensors are
+    # byte-identical to the original interior layers. Never filter by name.
+    correct_legacy = t8_dmd.is_original(path)
+    removed = 0
     groups, unsupported, result = {}, [], {}
     with safe_open(path, framework="pt", device="cpu") as f:
         meta = f.metadata() or {}
         for name in f.keys():
+            if correct_legacy and name.startswith(t8_dmd.EDGE_PREFIXES):
+                removed += 1
+                continue
             for suffix, part in _PARTS.items():
                 if not name.endswith(suffix):
                     continue
@@ -157,7 +165,13 @@ def read(path, strength=1., strict=True):
             if key in result:
                 raise ValueError(f"Conflicting full and per-modality adapters at {key}")
             result[key] = (_modal_pair(key, pieces, strength),)
-    return result, dict(file=path.name, strength=strength, targets=len(result),
+    extra = {}
+    if correct_legacy:
+        if removed != 32 or len(result) != 144:
+            raise ValueError("The original DMD2 adapter changed while it was being loaded")
+        extra.update(dmd2_legacy_g0042=True, excluded_layers=list(t8_dmd.EDGE_LAYERS),
+                     excluded_tensors=removed)
+    return result, dict(file=path.name, strength=strength, targets=len(result), **extra,
                         layers=len({key.split(".")[2] for key in result}),
                         ranks=sorted({v[0][0].shape[-2] for v in result.values()}),
                         ignored=len(unsupported), ignored_examples=unsupported[:6])

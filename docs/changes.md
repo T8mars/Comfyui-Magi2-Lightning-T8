@@ -1,4 +1,11 @@
 # 来源与改动
+## MAGI-2 Lightning · T8 v1.3.0
+
+- [Linux FITQ 自动缓存](linux.md)支持按需读取、命中统计、低显存逐头分配和可见容器内存限制。旧工作流的 `windows_nvme` 在 Linux 上也可走 `pread`。Windows 沿用原读取方式。
+- [七份中文推荐工作流](workflow-images.md)保留原文件名，加入设备建议、中文控件和用法。需要 API 时可单独导出。自建工作流不自动改名。
+- [DMD2](dmd2.md)支持修订版 v3 和实验版 v4。只对哈希完全匹配的首发 g0042 原文件跳过四层适配权重。默认关闭。
+
+Linux gains adaptive FITQ caching with cgroup-aware limits, per-head staging and cache diagnostics. Seven Chinese templates replace the old presets. API export is optional. The LoRA downloader supports revised v3 and experimental v4. Only the exact original g0042 file gets the four-layer correction. No adapter is enabled by default.
 
 ## MAGI-2 Lightning · T8 v1.2.0
 

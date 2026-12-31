@@ -50,9 +50,9 @@ GGUF requires a tokenizer. Keep the listed tokenizer, processor files and vision
 
 ## 3 · Optional LoRAs and sample inputs
 
-Place compatible MAGI-2 LoRA `.safetensors` files under `ComfyUI/models/loras/`. Restart ComfyUI, select a file and set a nonzero strength. Both LoRAs start disabled in templates 73 and 74.
+Place MAGI-2 LoRA files under `ComfyUI/models/loras/`. Restart, open [86](media/workflows/86.png) and choose a nonzero strength. Chain loaders to stack adapters. [DMD2 versions and wiring](dmd2.md)
 
-For reference workflows, copy the required files from [sample_inputs](../sample_inputs/) to `ComfyUI/input/` or choose your own media in the load nodes. Workflows 77 and 78 use `aviator.jpg` and `fox.jpg`. Workflow 04 uses `aviator.jpg`, `motion.mp4` and `sound.wav`.
+Choose two images in 86 or copy `aviator.jpg` and `fox.jpg` from [sample_inputs](../sample_inputs/) to `ComfyUI/input/`.
 
 **Verification**　Run the following from the node directory. Substitute `--bpw 2.25` for the larger model. If required files are missing, rerun the corresponding downloader.
 

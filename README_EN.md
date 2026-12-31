@@ -10,19 +10,33 @@ Generate video with synchronized audio in ComfyUI from text, images, video and s
 
 Tea in a bamboo courtyard · Text only · 848×480 · 8 full steps · No acceleration LoRA
 
-[With audio](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4) · [Preview workflow](example_workflows/benchmarks/tea-sage-sol.json) · [Canvas](docs/media/tea-canvas.png)
+[With audio](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4)
 
-## ComfyUI workflow
+## v1.3.0 · Linux caching and seven recommended workflows
 
-**Tea in a bamboo courtyard · FITQ 2.25bpw**　Set the cache, prompt and sampler from left to right. The save node shows the clip from this run.
+Use **97** for a five-second shot on a 64 GB machine. With 32 GB or other applications open, use **82**. Choose **83** for ten seconds if speed matters most. All seven examples use FITQ 1.35bpw. They have Chinese labels and notes, with the original filenames and node IDs preserved.
 
-![Complete ComfyUI canvas with model loading, joint sampling, decoding and output preview](docs/media/tea-canvas.png)
+[Linux and container setup](docs/linux.md) · [Revised DMD2 v3 and experimental v4](docs/dmd2.md) · [Importable workflow gallery](docs/workflow-images.md)
 
-[Browse all 35 importable PNGs](docs/workflow-images.md) · [Low VRAM 1.35](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/71.png) · [Two LoRAs](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/73.png) · [Native KSampler with two images](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/78.png)
+[![Workflow 97 in ComfyUI](docs/media/workflows/97.png)](docs/media/workflows/97.png)
 
-Save the original PNG and drop it onto the ComfyUI canvas to load the settings and connections. Place the weights separately using the [model layout](docs/model-layout.md).
+| Workflow | Suggested RAM · VRAM | Download |
+|---|---|---|
+| **97**　5 s · Adaptive cache | 64 GB · 12 GB | [JSON](example_workflows/97_T8_FITQ_1.35_自动专家缓存_INT8_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/97.png) |
+| **82**　5 s · Lower RAM | 32 GB · 12 GB | [JSON](example_workflows/82_T8_FITQ_1.35_INT8_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) |
+| **83**　10 s · Lower RAM | 32 GB · 16 GB | [JSON](example_workflows/83_T8_FITQ_1.35_INT8_480P_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/83.png) |
+| **98**　10 s · Fewer reads | 64 GB · 16 GB | [JSON](example_workflows/98_T8_FITQ_1.35_自动专家缓存_INT8_480P_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/98.png) |
+| **86**　Two images · KSampler · Optional LoRA | 32 GB · 16 GB | [JSON](example_workflows/86_T8_FITQ_1.35_INT8_首尾BF16_KSampler_双图_LoRA_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/86.png) |
+| **91**　3 s preview · Sage + SOL | 64 GB · 24 GB | [JSON](example_workflows/91_T8_FITQ_1.35_INT8_Sage_SOL_480P_3秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/91.png) |
+| **102**　Action test · 256×144 · 8/16/25 steps | 32 GB · 16 GB | [JSON](example_workflows/102_T8_FITQ_1.35_动作_同镜8-16-25步_256x144_自动缓存.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/102.png) |
 
-## v1.2.0 · Adaptive expert caching
+Restart ComfyUI, open a template or drag the original PNG or JSON onto the canvas. Hardware figures are starting points. The 12 GB profile was tested with an allocator cap on a larger GPU. Keep prefetch enabled and select `auto_nvme`. On Linux, `fitq_auto` uses the memory available to the current container. The Linux reader has been tested on CPU with actual FITQ rows. End-to-end GPU measurements below are from Windows.
+
+For **86**, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) to `ComfyUI/input/` or choose your own images. LoRA strength starts at zero. **102** produces three small clips by default. The other workflows run eight full steps by default.
+
+Start with `sage_fine` for detail. For extra speed, `sage_sol_fast` keeps Sage at both ends and switches to sparse attention in between. Motion details can change. Cache limits apply to cached weights only.
+
+## FITQ 1.35 · Memory and speed
 
 **64 / 128 GB of RAM**　Start with [97 · 5 s](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/97.png) or [98 · 10 s](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/98.png). Leave `fitq_auto` and `ram_cache_gb = -1` enabled. The node checks available memory at sampling time and can release cached experts under pressure. **32 GB or shared machines**　Use [82](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) / [83](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/83.png) for a 4 GiB weight cache limit.
 
@@ -33,7 +47,7 @@ Save the original PNG and drop it onto the ComfyUI canvas to load the settings a
 
 FITQ 1.35bpw at 480p, eight full steps, RTX 5090 Laptop 24 GB, 64 GB RAM. One run per setting. Only capacity planning was validated for 128 GB. [Settings and comparisons](docs/fitq-cache-en.md) · [Per-step data](docs/fitq-480p.json)
 
-## v1.1.0 · FITQ 1.35 and optional acceleration
+## FITQ 1.35 and optional acceleration
 
 On our 480p, 5-second dialogue clip, INT8 reduced the eight sampling steps on 1.35 from **665.3 s to 592.1 s** (11.0% less time). The 99.17 GB model cut shard reads by **41.5%** relative to 2.25. Sampling time fell **3.2%** with the model change alone.
 
@@ -45,7 +59,7 @@ On our 480p, 5-second dialogue clip, INT8 reduced the eight sampling steps on 1.
 
 848×480, 20 fps, Sage Fine, seed 42, 4 GiB host cache, single RTX 5090 Laptop 24 GB, one run per setting. A slower text startup affected 1.35 BF16. Compare the eight steps to isolate sampling. The 10.5 GiB allocator cap simulates a smaller budget. Click a model name for its output.
 
-[82 · INT8 workflow](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) · [84 · BF16 endpoints](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/84.png) · [INT8, FP8, expert fusion and QK + RoPE tests](docs/fitq-precision.md)
+[INT8, FP8, expert fusion and QK + RoPE tests](docs/fitq-precision.md)
 
 ## Performance on the same laptop
 
@@ -103,28 +117,6 @@ ComfyUI detects the CPU unpacker on restart. The Windows I/O worker is off by de
 ![ComfyUI file tree for FITQ, INT4, GGUF, vision, VAEs and LoRAs](docs/media/model-layout-en.png)
 
 **[File-by-file download links, destinations and verification](docs/model-layout_EN.md)**
-
-## Choose a workflow
-
-Restart ComfyUI, drag a canvas JSON into the window, select the weights and queue the prompt. For API use, choose the corresponding file under `api/`.
-
-- **FITQ 2.25** · [64 Low VRAM, 5 s](example_workflows/64_T8_FITQ_低显存_480P_5秒.json) / [65 Low VRAM, 10 s](example_workflows/65_T8_FITQ_低显存_480P_10秒.json) with an 8 GiB host weight cache and experimental 20 fps.
-- **FITQ 1.35** · [71 Small model, 5 s](example_workflows/FITQ-1.35/71_T8_FITQ_1.35bpw_低显存_480P_5秒_内存缓存4GiB.json) · [Shard guide (Chinese)](docs/fitq-135.md) · Tested with a 5-second clip, 4 GiB host weight cache. About 35% smaller on disk. VRAM savings vary.
-- **References and LoRAs** · [Two images](example_workflows/45_T8_FITQ_双图8步.json) · [Image, video and audio](example_workflows/04_T8_图视频音混参.json) · [Native KSampler + LoRA](example_workflows/43_T8_原生KSampler_双图与LoRA.json) · [All workflows](example_workflows/)
-
-Start with `sage_fine` for detail. For extra speed, `sage_sol_fast` keeps Sage at both ends and switches to sparse attention in between. Motion details can change. Cache limits apply to cached weights only.
-
-### Controls and connections
-
-Select a screenshot to open the full canvas. For the two-image examples, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) to `ComfyUI/input/`, or select your own images.
-
-| [71 · Low VRAM](example_workflows/FITQ-1.35/71_T8_FITQ_1.35bpw_低显存_480P_5秒_内存缓存4GiB.json) | [73 · Stack two LoRAs](example_workflows/FITQ-1.35/73_T8_FITQ_1.35bpw_低显存_双LoRA_480P_5秒_内存缓存4GiB.json) |
-|---|---|
-| [![Cache and model settings](docs/media/low-memory.png)](docs/media/low-full.png) | [![Two optional LoRA nodes](docs/media/loras.png)](docs/media/loras-full.png) |
-
-| [77 · Reference order](example_workflows/FITQ-1.35/77_T8_FITQ_1.35bpw_双图多参_2秒_内存缓存4GiB.json) | [78 · Native KSampler](example_workflows/FITQ-1.35/78_T8_FITQ_1.35bpw_原生KSampler_双图_LoRA_2秒_内存缓存4GiB.json) |
-|---|---|
-| [![Two sample images connected to the reference node](docs/media/reference.png)](docs/media/reference-full.png) | [![LoRA and native joint sampling](docs/media/native.png)](docs/media/native-full.png) |
 
 ## Credits and license
 
