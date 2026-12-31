@@ -1,6 +1,7 @@
 """Only positional, non-mapping safetensors handles can span layers."""
 import errno
 import os
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
@@ -92,9 +93,13 @@ class TestReaders(unittest.TestCase):
         def legacy(path, framework, device):
             return safe_open(path, framework=framework, device=device)
         with patch.object(wm, "safe_open", legacy):
-            self.assertFalse(self.prepare())
+            # Only Windows charges a mapped file to the process.
+            group = self.prepare()
+            self.assertEqual(bool(group), sys.platform != "win32")
             with wm.acquire(self.staging, self.files[1]) as handle:
                 self.assertEqual(handle.get_tensor("row")[0].item(), 1)
+            if group:
+                group.close()
         self.staging.shards = None
         with patch.object(wm, "layer", side_effect=OSError(errno.EMFILE, "limit")):
             self.assertFalse(self.prepare())

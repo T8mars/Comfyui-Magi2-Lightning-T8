@@ -10,6 +10,7 @@ import heapq
 import logging
 import os
 from bisect import bisect_right
+from concurrent.futures import wait
 from contextlib import contextmanager
 import torch
 
@@ -19,6 +20,7 @@ log = logging.getLogger(__name__)
 GATE = 1024**2
 DOWN = GATE // 2
 STRIDE = GATE + DOWN
+PARALLEL = 4 * 1024**2
 
 
 def row_budget(entries, gpu, remaining, rotate=False):
@@ -138,6 +140,38 @@ def intervals(points):
         i = j
 
 
+def _copy(dst, src, moves, pool=None, workers=1):
+    """Copy disjoint (destination, source, size) byte ranges with the GIL released.
+
+    A cached batch moves several GB per step. Assigning memoryviews would hold
+    the GIL for all of it and stall the thread which launches the GPU kernels.
+    The first pass also touches new pages of the row cache, which scales with
+    the number of threads. Every copy retires before returning or raising.
+    """
+    import numpy as np
+    moves = [m for m in moves if m[2]]
+    if not moves:
+        return
+    total = sum(n for _,_,n in moves)
+    # Slice first. A rotating cache resolves each interval to its own slab.
+    pairs = [[np.frombuffer(data[i:i+n], dtype=np.uint8) for data,i in ((dst,a),(src,b))]
+             for a,b,n in moves]
+    if pool is None or workers <= 1 or total < PARALLEL:
+        for left,right in pairs:
+            np.copyto(left, right)
+        return
+    chunk = max(PARALLEL//4, ((total+workers-1)//workers + 4095) & ~4095)
+    jobs = []
+    try:
+        for left,right in pairs:
+            for i in range(0,len(left),chunk):
+                jobs.append(pool.submit(np.copyto, left[i:i+chunk], right[i:i+chunk]))
+    finally:
+        wait(jobs)
+    for job in jobs:
+        job.result()
+
+
 class Pending:
     def __init__(self, rows, first, stride, missing, new, hit):
         self.rows,self.first = rows,first
@@ -148,26 +182,19 @@ class Pending:
     def copy_middle(self, view):
         width = self.stride
         ram = self.rows.view(width)
-        for a,b,n in intervals(self.hit):
-            left,right = a*width+4096,(a+n)*width-4096
-            delta = (b-a)*width
-            view[left:right] = ram[left+delta:right+delta]
+        _copy(view,ram,[(a*width+4096,b*width+4096,n*width-8192) for a,b,n in intervals(self.hit)])
 
-    def complete(self, view, *, middle=False, defer=False):
+    def complete(self, view, *, middle=False, defer=False, pool=None, workers=1):
         """Run after I/O, since the last sector of a read can overlap a cached row."""
         width = self.stride
         ram = self.rows.view(width)
-        for a,b,n in intervals(self.hit):
-            if middle:
-                # Read windows on either side can overlap a partial edge page.
-                end,source = (a+n)*width,(b+n)*width
-                view[a*width:a*width+4096] = ram[b*width:b*width+4096]
-                view[end-4096:end] = ram[source-4096:source]
-            else:
-                view[a*width:(a+n)*width] = ram[b*width:(b+n)*width]
+        hits = [(a*width,b*width,n*width) for a,b,n in intervals(self.hit)]
+        if middle:
+            # Read windows on either side can overlap a partial edge page.
+            hits = [edge for a,b,n in hits for edge in ((a,b,4096),(a+n-4096,b+n-4096,4096))]
+        _copy(view,ram,hits,pool,workers)
         if not defer:
-            for a,b,n in intervals(self.new):
-                ram[b*width:(b+n)*width] = view[a*width:(a+n)*width]
+            _copy(ram,view,[(b*width,a*width,n*width) for a,b,n in intervals(self.new)],pool,workers)
             self.publish()
         return len(self.new)*width,len(self.hit)*width
 
@@ -176,14 +203,8 @@ class Pending:
 
     def populate(self, view):
         """Read a stable slab concurrently with H2D. Never update validity here."""
-        import numpy as np
         width = self.stride
-        ram = self.rows.view(width)
-        data = np.frombuffer(view, dtype=np.uint8)
-        for a,b,n in intervals(self.new):
-            # Unlike Python memoryview assignment, np.copyto releases the GIL
-            # for these large contiguous copies.
-            np.copyto(np.frombuffer(ram[b*width:(b+n)*width],dtype=np.uint8), data[a*width:(a+n)*width])
+        _copy(self.rows.view(width),view,[(b*width,a*width,n*width) for a,b,n in intervals(self.new)])
 
 
 class FillQueue:

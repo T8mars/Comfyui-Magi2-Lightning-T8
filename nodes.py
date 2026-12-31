@@ -288,6 +288,17 @@ class MAGI2Status:
         return (info,)
 
 
+def _direct_profile():
+    """Shard reads with a queue on both systems. Linux falls back to pread."""
+    if not sys.platform.startswith("linux"):
+        return "windows_nvme"
+    if __package__:
+        from .backend import t8_posix_io
+    else:
+        from backend import t8_posix_io
+    return "windows_nvme" if t8_posix_io.enabled() else "linux_pread"
+
+
 class MAGI2BlockSwap:
     CATEGORY = "MAGI-2/loading"
     RETURN_TYPES = ("MAGI2_SWAP",)
@@ -318,7 +329,7 @@ class MAGI2BlockSwap:
                            "qk_int8_50", "qk_int8_80", "qk_int8_95"], {"default": "dense",
                 "tooltip": "dense 为默认。sage_triton 按块量化，sage_fine 逐 token 量化，sage_av 前两步 dense，之后只量化视觉之间的注意力，保护音频、文本和首帧条件。sage_av_hadamard 在 sage_av 量化前对 Q、K 残差做同一正交变换。这四种和 qk_int8 都保留所有块，使用本地 Triton。sage2 需外部扩展。sage_sol 首尾使用 Sage，中间使用 Sol，sage_sol_fast 的中段筛选更强。sol_balanced / sol_fast 从第 3 步动态筛选，保护首帧条件、声音、文本与参考块。_50、_80、_95 是固定稀疏率。稀疏会影响动作与细节，短片不足 4096 个生成视频 token 时用 dense。"}),
             "io_profile": (["system","windows_nvme","buffered","auto_nvme","linux_pread"], {"default": "system",
-                "tooltip": "推荐 auto_nvme。Windows 使用异步直读，Linux 用 pread 读取 FITQ 专家。旧工作流的 windows_nvme 可在 Linux 沿用。启用预取后生效。system 沿用系统设置，buffered 关闭加速。"}),
+                "tooltip": "推荐 auto_nvme。Windows 使用异步直读，Linux 使用 O_DIRECT 并行直读，模型盘不支持时自动改用普通读取。旧工作流的 windows_nvme 在 Linux 上效果相同。linux_pread 经系统页缓存读取 FITQ 专家，用于对照。启用预取后生效。system 沿用系统设置，buffered 关闭加速。"}),
         }}
 
     def settings(self, experts_per_batch, token_chunk, prefetch, fast_grouped_mm, ram_cache_gb=-1,
@@ -328,7 +339,7 @@ class MAGI2BlockSwap:
         options = requested_limits(experts_per_batch, token_chunk, prefetch, fast_grouped_mm,
                                    ram_cache_gb, vram_cache_gb)
         if io_profile == "auto_nvme":
-            io_profile = "linux_pread" if sys.platform.startswith("linux") else "windows_nvme"
+            io_profile = _direct_profile()
         elif io_profile == "linux_pread" and not sys.platform.startswith("linux"):
             raise ValueError("linux_pread 只在 Linux 上可用。跨平台工作流请选 auto_nvme。")
         return (replace(options, int4_kernel=int4_kernel, attention=attention, io_profile=io_profile),)
@@ -392,7 +403,7 @@ class MAGI2ExpertPolicy:
                  projection_policy="packed"):
         if (ram_policy == "fitq_auto" and swap.io_profile == "system"
                 and sys.platform.startswith("linux")):
-            swap = replace(swap, io_profile="linux_pread")
+            swap = replace(swap, io_profile=_direct_profile())
         if (io_window not in ("auto","standard") or ram_policy != "standard") and (
                 swap.io_profile not in ("windows_nvme","linux_pread") or not swap.prefetch):
             raise ValueError("请启用预取并选择 auto_nvme。旧工作流可继续使用 windows_nvme。")

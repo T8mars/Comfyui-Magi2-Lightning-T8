@@ -9,6 +9,7 @@ from collections import deque
 import ctypes
 import errno
 import os
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -176,3 +177,8 @@ class OverlappedFile:
                 _cancel(self.handle, None)
                 for slot, _ in pending:
                     _wait(self.handle, ctypes.byref(slot), ctypes.byref(actual), True)
+
+
+if sys.platform.startswith("linux"):
+    # WindowsShard, its callers and their fallbacks are shared by both systems.
+    from .t8_posix_io import DirectFile as OverlappedFile  # noqa: F811

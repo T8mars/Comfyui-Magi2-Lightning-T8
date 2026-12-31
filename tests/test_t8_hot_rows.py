@@ -1,6 +1,7 @@
 import unittest
 import random
 import os
+from unittest.mock import patch
 from backend.t8_gather import read_windows, runs
 from backend.t8_hot_rows import Rows,choose,intervals,row_budget,GATE,DOWN,STRIDE
 
@@ -85,6 +86,32 @@ class TestRows(unittest.TestCase):
                         self.assertEqual(slab[a:a+stride],origin[b:b+stride])
             self.assertIsNone(rows.plan("other",lead,0,32,stride,None))
             self.assertIsNone(rows.plan("stat",lead+1,0,32,stride,None))
+
+    def test_threaded_copies_match_and_retire_before_errors(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from backend import t8_hot_rows as hot
+        stride,count = 8192,96
+        source = os.urandom(stride*count)
+        with ThreadPoolExecutor(3) as pool, patch.object(hot,"PARALLEL",65536):
+            rows = Rows([i for i in range(count) if i%7],[0],"id",strides=[stride])
+            job = rows.plan("id",0,0,count,stride,None)
+            self.assertEqual(job.complete(memoryview(bytearray(source)),pool=pool,workers=3)[1],0)
+            for middle in (False,True):
+                hit = rows.plan("id",0,0,count,stride,None)
+                target = bytearray(stride*count)
+                if middle:
+                    hit.copy_middle(memoryview(target))
+                hit.complete(memoryview(target),middle=middle,pool=pool,workers=3)
+                for i in range(count):
+                    want = source[i*stride:(i+1)*stride] if i%7 else bytes(stride)
+                    self.assertEqual(target[i*stride:(i+1)*stride],want)
+            # A read-only destination fails in the workers. No row is published.
+            broken = Rows(range(count),[0],"id",strides=[stride])
+            job = broken.plan("id",0,0,count,stride,None)
+            with patch.object(broken,"view",return_value=memoryview(bytes(stride*count))):
+                with self.assertRaises(ValueError):
+                    job.complete(memoryview(bytearray(source)),pool=pool,workers=3)
+            self.assertFalse(any(broken.saved.values()))
 
     def test_all_hits_need_no_disk(self):
         rows=Rows([0,1],[8],"id",strides=[4096])

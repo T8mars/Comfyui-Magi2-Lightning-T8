@@ -937,7 +937,8 @@ class StreamingTransformer:
         self._static = None
         self._projected_text = None
         from . import t8_win_maps
-        self._shared_core = t8_win_maps.SharedCore(self.files[0]) if self.fitq and t8_win_maps.enabled() else None
+        self._shared_core = (t8_win_maps.SharedCore(self.files[0], options.io_profile)
+                             if self.fitq and t8_win_maps.enabled(options.io_profile) else None)
         core_handle = (self._shared_core.open() if self._shared_core else
                        safe_open(self.files[0], framework="pt", device="cpu"))
         with core_handle as f:
@@ -981,7 +982,7 @@ class StreamingTransformer:
         layers = getattr(self._staging,"prepared",None) if release and self.cache and not opening else None
         from . import t8_win_maps
         shared = (nullcontext() if banks else self._shared_core.open()
-                  if getattr(self,"_shared_core",None) is not None else t8_win_maps.core(core))
+                  if getattr(self,"_shared_core",None) is not None else t8_win_maps.core(core,profile=self.options.io_profile))
         with shared as common, ExitStack() as stack:
             reader_core = None
             if not banks:
@@ -1063,7 +1064,7 @@ class StreamingTransformer:
         if getattr(self, "fitq", False) or getattr(self,"expert_banks",()):
             return self._run_fitq(hidden,rope,ctx)
         layer_files = self.files[1:]
-        warm_enabled = self.options.prefetch and hidden.is_cuda and supports_readahead()
+        warm_enabled = self.options.prefetch and hidden.is_cuda and supports_readahead(self.options.io_profile)
         workers = readahead_workers(hidden.device, self.cache) if warm_enabled else 1
         if self._disk_plan is None:
             step_ranges = [uncached_file_ranges(f) for f in layer_files] if warm_enabled else [[] for _ in layer_files]

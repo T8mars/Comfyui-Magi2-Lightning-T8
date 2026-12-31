@@ -1,4 +1,4 @@
-"""Windows shard staging into existing pinned buffers, with independent read cursors."""
+"""Direct shard staging into existing pinned buffers, with independent read cursors."""
 from __future__ import annotations
 
 import errno
@@ -6,6 +6,8 @@ import logging
 import os
 import sys
 import threading
+
+from . import t8_posix_io
 
 
 def windows_readinto():
@@ -16,7 +18,13 @@ def windows_readinto():
 
 
 def windows_overlapped(profile="system"):
-    """Opt in to eight outstanding direct requests on a single Windows handle."""
+    """Opt in to concurrent direct requests on a single shard handle.
+
+    Linux serves the same windows_nvme profile with O_DIRECT. Its other
+    profiles keep the original pread and page-cache readahead path.
+    """
+    if profile == "windows_nvme" and t8_posix_io.enabled():
+        return True
     return windows_readinto() and (profile == "windows_nvme" or
         (profile == "system" and os.getenv("MAGI2_T8_WIN_OVERLAPPED", "0") == "1"))
 
@@ -114,7 +122,7 @@ class WindowsShard:
             return
         if any(off < 0 or nb <= 0 or pos < 0 or pos + nb > view.nbytes or off + nb > self.size
                for pos, nb, off in spans):
-            raise OSError(errno.EINVAL, "Windows read exceeds slab or shard")
+            raise OSError(errno.EINVAL, "Direct read exceeds slab or shard")
         try:
             if self._async_file is None:
                 from .t8_overlapped import OverlappedFile
