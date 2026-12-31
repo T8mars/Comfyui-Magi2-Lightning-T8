@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from functools import lru_cache
+import inspect
 import math
 import mmap
 import os
@@ -22,6 +23,20 @@ from safetensors import safe_open
 _DTYPES = {"BF16": torch.bfloat16, "F32": torch.float32, "I32": torch.int32,
            "U8": torch.uint8, "I8": torch.int8, "F16": torch.float16}
 _MIN_MAP = 1024**2
+
+
+def _accepts_backend(opener):
+    # Older safetensors exposes a signature without the backend keyword.
+    # Avoid one failed Python call per shard. Unknown signatures still use
+    # the existing guarded probe so wrappers can opt into positional reads.
+    try:
+        params = inspect.signature(opener).parameters
+    except (TypeError, ValueError):
+        return True
+    return "backend" in params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+
+
+_HAS_BACKEND = _accepts_backend(safe_open)
 
 
 def _identity(st):
@@ -46,11 +61,12 @@ def _open(path, use_pread):
             bounded = try_open(path)
             if bounded is not None:
                 return bounded, True
-        try:
-            return safe_open(path, framework="pt", device="cpu", backend="pread"), True
-        except TypeError as exc:
-            if "backend" not in str(exc):
-                raise
+        if _HAS_BACKEND:
+            try:
+                return safe_open(path, framework="pt", device="cpu", backend="pread"), True
+            except TypeError as exc:
+                if "backend" not in str(exc):
+                    raise
     # Older versions implement the normal CPU path without a backend option.
     return safe_open(path, framework="pt", device="cpu"), False
 

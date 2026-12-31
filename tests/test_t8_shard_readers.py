@@ -111,6 +111,21 @@ class TestReaders(unittest.TestCase):
         with patch.object(wm, "_private_bytes", side_effect=[1, 2**30]):
             self.assertFalse(self.prepare())
 
+    def test_legacy_signature_opens_once_without_a_backend_probe(self):
+        def legacy(path, framework, device):
+            return safe_open(path, framework=framework, device=device)
+
+        self.assertFalse(wm._accepts_backend(legacy))
+        self.assertTrue(wm._accepts_backend(lambda path, **kwargs: None))
+        self.assertTrue(wm._accepts_backend(lambda path, *, backend=None: None))
+        with (patch.object(wm, "_HAS_BACKEND", wm._accepts_backend(legacy)),
+              patch.object(wm, "safe_open", wraps=legacy) as opens):
+            raw, positional = wm._open(self.files[1], True)
+            self.assertFalse(positional)
+            with raw as handle:
+                self.assertEqual(handle.get_tensor("row")[0].item(), 1)
+            opens.assert_called_once_with(self.files[1], framework="pt", device="cpu")
+
     def test_explicit_opt_out_and_duplicate_paths(self):
         with patch.dict(os.environ, {"MAGI2_T8_SHARD_HANDLES": "0"}):
             self.assertFalse(self.prepare())

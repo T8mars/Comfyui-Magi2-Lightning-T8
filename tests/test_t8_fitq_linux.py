@@ -54,6 +54,19 @@ class LinuxMemory(TestCase):
         args = {"membership": "2:cpu:/other\n7:cpuacct,memory:/a/b"}
         self.assertEqual(groups.available(self.root, **args), 4*G)
 
+    def test_v2_only_clean_file_cache_counts_towards_the_budget(self):
+        self.files(".", max=24*G, current=22*G,
+                   stat=f"inactive_file {4*G}\nactive_file {8*G}\nfile_dirty {3*G}\nfile_writeback {G}\n")
+        self.assertEqual(groups.available(self.root), 10*G)
+        self.files(".", stat=f"inactive_file {G}\nfile_writeback {2*G}\n")
+        self.assertEqual(groups.available(self.root), 2*G)
+
+    def test_v1_uses_hierarchical_dirty_and_writeback_counters(self):
+        self.files("memory", limit_in_bytes=32*G, usage_in_bytes=28*G,
+                   stat=f"total_inactive_file {4*G}\ntotal_active_file {6*G}\n"
+                        f"dirty {G}\ntotal_dirty {2*G}\ntotal_writeback {G}\n")
+        self.assertEqual(groups.available(self.root), 11*G)
+
     def test_custom_mount_and_namespace(self):
         base = self.files("pod root", max=24*G, current=18*G)
         self.files("pod root/x", max=12*G, current=11*G)
@@ -86,7 +99,20 @@ class CacheProbe(TestCase):
                 with self.assertRaisesRegex(RuntimeError, "Linux"):
                     probe(directory)
                 return
-            report = probe(directory)
+            with patch.dict(os.environ, MAGI2_T8_POSIX_DIRECT="0"):
+                self.assertEqual(probe(directory)["auto_nvme"], "linux_pread")
+            with patch.dict(os.environ, MAGI2_T8_POSIX_DIRECT="1"):
+                report = probe(directory)
+                if hasattr(os, "O_DIRECT") and hasattr(os, "preadv"):
+                    self.assertIn(report["auto_nvme"], ("linux_direct", "linux_buffered"))
+                    with patch("backend.t8_posix_io._open_fd", side_effect=lambda path: (os.open(path, os.O_RDONLY), False)):
+                        self.assertEqual(probe(directory)["auto_nvme"], "linux_buffered")
+                    def bad_read(view, spans):
+                        view[:] = bytes(view.nbytes)
+
+                    with patch("backend.t8_io.WindowsShard.read_many", side_effect=bad_read):
+                        with self.assertRaisesRegex(RuntimeError, "auto_nvme bytes"):
+                            probe(directory)
             self.assertEqual(report["pread_bytes"], [COUNT * 48, 0])
             self.assertEqual(report["hit_bytes"], COUNT * 48)
             self.assertTrue(report["identical"])

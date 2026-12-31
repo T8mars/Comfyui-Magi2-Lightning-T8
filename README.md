@@ -12,7 +12,13 @@
 
 [有声原片](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4)
 
-## v1.3.1 · 新增 DMD2 v4 六步工作流
+## v1.3.2 · Linux 加速与 Windows 缓存优化
+
+升级后继续用 [97 号](docs/media/workflows/97.png)。Windows 和 Linux 都可以并行复制大块专家数据。Linux 的 `auto_nvme` 还会并行读取主干、专家和文本编码器，自动内存预算会考虑可回收的文件缓存。
+
+[PR #1](https://github.com/T8mars/Comfyui-Magi2-Lightning-T8/pull/1) 在 RTX 4090 D 48 GB、90 GiB 容器和 NFS 网络盘上各测一次，5 秒视频用时从 **720.3 秒降至 429.7 秒**，解码后的音画一致。该组的内存和显存缓存均为自动。[Linux 设置、免出片自检与测量条件](docs/linux.md)
+
+## DMD2 v4 六步工作流
 
 **103 · 高速对打**　[下载可导入的 PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [工作流 JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [下载 v4 g0120 权重](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
 

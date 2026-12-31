@@ -12,7 +12,13 @@ Tea in a bamboo courtyard · Text only · 848×480 · 8 full steps · No acceler
 
 [With audio](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4)
 
-## v1.3.1 · Six-step DMD2 v4 workflow
+## v1.3.2 · Linux loading and parallel cache copies
+
+Keep using [workflow 97](docs/media/workflows/97.png). Large expert transfers can now run in parallel on Windows and Linux. On Linux, `auto_nvme` also queues reads for core weights, experts and the text encoder. The planner includes reclaimable file cache in the RAM budget.
+
+[PR #1](https://github.com/T8mars/Comfyui-Magi2-Lightning-T8/pull/1) reports **720.3 s to 429.7 s** for a five-second clip on a 48 GB RTX 4090 D with a 90 GiB container limit and NFS storage. Both caches were automatic. Decoded frames and audio matched across the two runs. [Linux setup, CPU check and benchmark conditions](docs/linux.md#english)
+
+## Six-step DMD2 v4 workflow
 
 **103 · Fast sparring**　[Download the workflow PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [DMD2 v4 g0120 weights](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
 

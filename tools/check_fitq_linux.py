@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -11,10 +12,35 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch
-from backend import t8_fitq, t8_fitq_linux, weights
+from backend import t8_fitq, t8_fitq_linux, t8_io, t8_posix_io, weights
 
 COUNT = 8
 GIB = 1024**3
+
+
+def _check_auto_reader(path, stat, planes):
+    """Check the aligned path on the model volume as well as the pread reference."""
+    if not t8_posix_io.enabled():
+        return "linux_pread"
+    shard = t8_io.WindowsShard(path, stat, "windows_nvme")
+    try:
+        for offset, _, original in planes:
+            window = t8_io.sector_window(0, len(original), offset, stat.st_size)
+            if window is None:
+                return "unaligned_eof"
+            lead, _, file_offset, size = window
+            raw = torch.empty(size + 4095, dtype=torch.uint8, device="cpu")
+            shift = (-raw.data_ptr()) & 4095
+            view = memoryview(raw[shift:shift + size].numpy())
+            if shard.overlapped:
+                shard.read_many(view, [(0, size, file_offset)])
+            else:
+                shard.readinto(view, file_offset)
+            if view[lead:lead + len(original)] != original:
+                raise RuntimeError("auto_nvme bytes differ from the FITQ reference")
+        return "linux_direct" if getattr(shard._async_file, "direct", False) else "linux_buffered"
+    finally:
+        shard.close()
 
 
 def probe(path):
@@ -59,7 +85,8 @@ def probe(path):
                 reads.append(stage.direct_bytes - before)
             if reads != [rows.size, 0] or stage.row_hit_bytes != rows.size:
                 raise RuntimeError(f"FITQ cache did not reuse both planes, reads={reads}")
-            return dict(backend="linux_pread", rows=COUNT, pread_bytes=reads,
+            reader = _check_auto_reader(path, os.fstat(fd), planes)
+            return dict(backend="linux_pread", auto_nvme=reader, rows=COUNT, pread_bytes=reads,
                         hit_bytes=stage.row_hit_bytes, identical=True)
         finally:
             stage.clear()

@@ -32,7 +32,7 @@ def _execution(stats):
         if stats.get("fitq_residency_requested"):
             auto=stats["fitq_residency_requested"]=="auto"
             if stats.get("fitq_cache_backend") == "linux_direct":
-                messages.append("Linux 并行直读，不经过系统页缓存。")
+                messages.append("Linux 优先并行直读。模型盘不支持时自动使用缓冲读取，详见日志。")
             if stats.get("fitq_cache_backend") == "linux_pread":
                 messages.append("Linux pread 读取。统计的是文件请求量，可能命中系统页缓存。")
                 if stats.get("pread_retries"):

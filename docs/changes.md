@@ -1,13 +1,31 @@
 # 来源与改动
 
-## 未发布 · Linux 并行直读
+## MAGI-2 Lightning · T8 v1.3.2
 
-- `auto_nvme` 在 Linux 上改用 `O_DIRECT` 并行读取，主干、专家和文本编码器都受益，读过的权重不再另占一份系统页缓存。`linux_pread` 保留用于对照，`MAGI2_T8_POSIX_DIRECT=0` 可以切回。
-- 专家行缓存的拷贝分到多个线程，拷贝期间不再占住 Python 主线程。
-- 容器可用内存计入全部可回收的文件缓存，长时间运行后缓存上限不再逐步缩小。
-- 输出与原读取方式逐位一致，Windows 的读取方式不变。[设置与实测](linux.md)
+感谢 [PR #1](https://github.com/T8mars/Comfyui-Magi2-Lightning-T8/pull/1) 提供实现和 Linux GPU 实测。
 
-On Linux `auto_nvme` now reads the core, experts and text encoder with queued `O_DIRECT` requests. Row-cache copies run on several threads with the GIL released. Container headroom counts all reclaimable file cache. Outputs are unchanged. Set `MAGI2_T8_POSIX_DIRECT=0` or select `linux_pread` for the page-cache reader.
+- Windows 与 Linux 共用的专家缓存改用 NumPy 复制，较大的连续数据可以分到多个线程。Windows 保留原来的文件读取方式。
+- Linux 默认优先并行直读主干、专家和文本编码器，磁盘不支持时自动回退。容器预算计入活跃和非活跃的干净文件缓存，扣除等待写盘和正在写回的数据。
+- 兼容缺少 `backend` 参数的旧版 safetensors，避免为每个模型分片重复尝试不支持的调用。
+- [Linux 自检](linux.md) 对比自动读取和普通读取的实际字节，同时检查第二轮缓存命中。八份工作流和 LoRA 参数保持不变。
+
+Both platforms can copy large expert ranges in parallel. Linux now queues reads for core weights, experts and text encoding. Its memory budget accounts for clean file cache and reserves space for pending writes. The [CPU check](linux.md#english) verifies the selected reader and cache hits on the model volume. All eight workflows keep their existing settings.
+
+### Windows 97 号回归 / Windows regression
+
+在 RTX 5090 Laptop 24 GB、64 GB 内存和本地 NVMe 上，用 PR #1 的 [c180eb3](https://github.com/T8mars/Comfyui-Magi2-Lightning-T8/commit/c180eb3d810f5c341da3934665bbc3f2b76dc64b) 跑了原版 97 号一次。PyTorch 分配上限设为 10.5 GiB，内存缓存自动，显存缓存为 0。FITQ 1.35bpw，848×480，5 秒，20 fps，完整 8 步，种子 42，无 LoRA。
+
+| 指标 / Metric | 同机历史样片 / Earlier run | PR #1 |
+|---|---:|---:|
+| 整条工作流 / Total | 600.82 s | 628.16 s |
+| 采样 / Sampling | 561.82 s | 586.82 s |
+| 专家常驻 / Resident experts | 15.84 GiB | 13.33 GiB |
+| 累计命中 / Cache hits | 110.61 GiB | 93.22 GiB |
+| 进程工作集峰值 / Peak working set | 27.70 GiB | 25.20 GiB |
+
+确认执行了并行复制和缓存命中回填。两份成片解码后，100 帧画面与 44.1 kHz 双声道音频一致。历史样片来自早期 97 号测试，未重跑 v1.3.1。可用内存和读盘状态不同，本次总耗时增加 4.55%，无法单独衡量并行复制的速度收益。
+
+One Windows run of workflow 97 exercised parallel copying and cache reuse across 36 layers. All 100 decoded frames and stereo PCM matched the earlier sample. This run took 4.55% longer with less RAM available to the cache. The reference is a historical run on the same machine. Storage conditions and cache budgets differed, so the timing cannot isolate the cost of the copy change.
 
 ## MAGI-2 Lightning · T8 v1.3.1
 

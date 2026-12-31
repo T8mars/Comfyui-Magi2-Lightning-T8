@@ -112,10 +112,13 @@ def _headroom(path, version):
         fields = line.split()
         if len(fields) == 2:
             counters[fields[0]] = _number(fields[1]) or 0
-    # Clean pages move from the inactive to the active list on their second use.
-    # The kernel reclaims both before it fails an allocation, as MemAvailable
-    # assumes. Reading a large model once fills either list.
-    reclaimable = sum(counters.get(prefix + state + "_file", 0) for state in ("inactive", "active"))
+    # Both file lists can hold clean model weights. Leave room for pages
+    # which still need I/O, especially on a busy shared volume. Counters
+    # may be sampled at slightly different times, so clamp the estimate.
+    files = sum(counters.get(prefix + state + "_file", 0) for state in ("inactive", "active"))
+    dirty_prefix = "file_" if version == 2 else "total_"
+    pending = sum(counters.get(dirty_prefix + state, 0) for state in ("dirty", "writeback"))
+    reclaimable = max(0, files - pending)
     return max(0, min(bounds) - current + min(current, reclaimable))
 
 
