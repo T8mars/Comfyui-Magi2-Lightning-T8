@@ -984,7 +984,7 @@ class MemoryAndNodeInterfaceTests(unittest.TestCase):
             "T8MAGI2JointGuide", "T8MAGI2JointNoise", "T8MAGI2JointResult", "T8MAGI2PairedSchedule", "T8MAGI2Refine",
             "T8MAGI2KSamplerPrepare", "T8MAGI2VisualCache", "T8MAGI2PromptCache", "T8MAGI2ReferenceInputs",
             "T8MAGI2NativeShot", "T8MAGI2NativeShotSampler", "T8MAGI2NativeBatchSampler",
-            "T8MAGI2MixedStepSampler", "T8MAGI2ShotSeeds",
+            "T8MAGI2MixedStepSampler", "T8MAGI2ShotSeeds", "T8InterpolateToFPS",
         }
         self.assertEqual(set(nodes.NODE_CLASS_MAPPINGS), expected_nodes)
         self.assertEqual(set(nodes.NODE_DISPLAY_NAME_MAPPINGS), expected_nodes)

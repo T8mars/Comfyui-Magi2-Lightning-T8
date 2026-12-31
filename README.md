@@ -143,6 +143,8 @@ RTX 5090 Laptop 24 GB、64 GB 内存，各档实测一次。[设置和完整对�
 
 **86** 可选自己的两张图，也可把 [sample_inputs](sample_inputs/) 里的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`。LoRA 强度默认 0。 **102** 默认生成三段低分辨率对照。**103** 默认 6 步，其他六份模板默认完整 8 步。
 
+采样帧率设为 12.5 时，可在解码后接 **T8 MAGI-2 · 插帧到指定帧率**，补到 16 帧再合成视频。时长不变，音频直接沿用。插帧模型放在 `ComfyUI/models/frame_interpolation/`，用 ComfyUI 自带的 Load Frame Interpolation Model 加载，支持 RIFE 和 FILM。
+
 #### 六步工作流与加速 LoRA 下载
 
 **103 · 高速对打**　[下载可导入的 PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [工作流 JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [下载配套的 v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
