@@ -104,7 +104,7 @@ def fit_limits(options, tokens, ram_gib, vram_gib, *, retain=False):
     # two streamed shards' worth of file cache on machines which can afford it.
     host_reserve = max(12, min(ram_gib / 2, 26))
     device_pool = 0.
-    if (os.name == "nt" and options.prefetch and not retain and
+    if (options.prefetch and not retain and
             (options.io_profile == "windows_nvme" or os.getenv("MAGI2_T8_WIN_STREAM_CACHE") == "1")):
         from .t8_io import windows_overlapped
         if windows_overlapped(options.io_profile):

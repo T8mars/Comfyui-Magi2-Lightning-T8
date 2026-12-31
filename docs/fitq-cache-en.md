@@ -6,7 +6,7 @@ Extract one copy of the node package in ComfyUI/custom_nodes. Keep any previous 
 
 Drag the [5 second workflow](media/workflows/97.png) or [10 second workflow](media/workflows/98.png) onto the canvas. See [the JSON files](../example_workflows/), [API export](workflow-images.md) and [Linux setup](linux.md). Both workflows run 848 × 480 at 20 fps with eight full steps, Sage Fine, full expert routing and optional INT8 projections. Set dense and experts to bf16 to use the original projection precision.
 
-- Select fitq_auto for layer-sharded FITQ with full routing, prefetch and `auto_nvme` (Windows direct reads or Linux `pread`). Leave ram_cache_gb at -1. A positive value caps all host weight caches in GiB. Zero disables host weight caching.
+- Select fitq_auto for layer-sharded FITQ with full routing, prefetch and `auto_nvme` (queued direct reads on Windows and Linux). Leave ram_cache_gb at -1. A positive value caps all host weight caches in GiB. Zero disables host weight caching.
 - The templates leave vram_cache_gb at 0. GPU memory is still required for inference. An automatic GPU cache can change batch and chunk sizes.
 - The planner checks current RAM and Windows commit headroom or visible Linux cgroup limits. Core weights take priority below a 7 GiB cache budget. Above that, contiguous experts can remain in memory across steps. The cache may release expert rows between steps if available memory falls below 8 GiB. The process needs memory in addition to the weight cache.
 - At zero GPU weight cache the 1.35bpw experts need 66.75 GiB for codes and about 2.53 GiB for scales. Allow another 4 GiB for the core and additional room for the system. Capacity was checked against real shard headers. A 128 GB machine has not been benchmarked.

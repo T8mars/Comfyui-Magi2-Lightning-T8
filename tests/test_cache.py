@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from backend import sampler, stream
+from backend import sampler, stream, weights
 from backend.weights import (
     HostCache,
     ShardWarmer,
@@ -52,11 +52,38 @@ class CacheTest(unittest.TestCase):
             (root / "memory.stat").write_text(f"inactive_file {16 * GIB}\n")
             self.assertEqual(_container_available(root), 20 * GIB)
             (root / "memory.stat").write_text(f"inactive_file {16 * GIB}\nactive_file {10 * GIB}\n")
-            self.assertEqual(_container_available(root), 20 * GIB)
-            self.assertEqual(_container_available(root, for_readahead=True), 30 * GIB)
+            self.assertEqual(_container_available(root), 30 * GIB)
+            # Anonymous memory is never reclaimable, and file pages charged
+            # elsewhere cannot raise the result above the pod's own limit.
+            (root / "memory.stat").write_text(f"active_anon {16 * GIB}\nactive_file {90 * GIB}\n")
+            self.assertEqual(_container_available(root), 60 * GIB)
+            old = root / "v1" / "memory"
+            old.mkdir(parents=True)
+            (old / "memory.limit_in_bytes").write_text(str(60 * GIB))
+            (old / "memory.usage_in_bytes").write_text(str(56 * GIB))
+            (old / "memory.stat").write_text(f"total_inactive_file {16 * GIB}\ntotal_active_file {10 * GIB}\n")
+            self.assertEqual(_container_available(old.parent), 30 * GIB)
         with (patch("psutil.virtual_memory", return_value=Mock(available=384 * GIB)),
               patch("backend.weights._container_available", return_value=20 * GIB)):
             self.assertEqual(_host_headroom(), 12 * GIB)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Reads /proc/meminfo")
+    def test_container_psutil_shim_does_not_hide_file_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "meminfo"
+            path.write_text(f"MemTotal: {400 * 1024**2} kB\nMemFree: 1 kB\n"
+                            f"MemAvailable: {300 * 1024**2} kB\nHugePages_Total: 0\n")
+            self.assertEqual(weights._patched_host_available(90 * GIB, path), 300 * GIB)
+            # A genuine psutil agrees with the kernel. Keep its own estimate.
+            self.assertIsNone(weights._patched_host_available(400 * GIB, path))
+            self.assertIsNone(weights._patched_host_available(None, path))
+            self.assertIsNone(weights._patched_host_available(90 * GIB, Path(tmp) / "missing"))
+        shim = Mock(total=90 * GIB, available=20 * GIB)
+        for host, pod, expected in ((300, 72, 72), (50, 72, 50), (None, 72, 20), (300, None, 20)):
+            with (self.subTest(host=host, pod=pod), patch("psutil.virtual_memory", return_value=shim),
+                  patch.object(weights, "_patched_host_available", return_value=host and host * GIB),
+                  patch.object(weights, "_container_available", return_value=pod and pod * GIB)):
+                self.assertEqual(weights._available_ram(), expected * GIB)
 
     def test_host_pressure_leaves_room_for_smaller_gpu_tensors(self):
         cache = HostCache(16)

@@ -86,7 +86,7 @@ def _process_groups(pid, membership):
     return tuple(_groups(ROOT, membership, _read(Path("/proc/self/mountinfo"))))
 
 
-def _headroom(path, version, for_readahead):
+def _headroom(path, version):
     if version == 2:
         limits = ("memory.max", "memory.high")
         used, prefix = "memory.current", ""
@@ -112,17 +112,18 @@ def _headroom(path, version, for_readahead):
         fields = line.split()
         if len(fields) == 2:
             counters[fields[0]] = _number(fields[1]) or 0
-    reclaimable = counters.get(prefix + "inactive_file", 0)
-    if for_readahead:
-        reclaimable += counters.get(prefix + "active_file", 0)
+    # Clean pages move from the inactive to the active list on their second use.
+    # The kernel reclaims both before it fails an allocation, as MemAvailable
+    # assumes. Reading a large model once fills either list.
+    reclaimable = sum(counters.get(prefix + state + "_file", 0) for state in ("inactive", "active"))
     return max(0, min(bounds) - current + min(current, reclaimable))
 
 
-def available(root=ROOT, *, for_readahead=False, membership=None, mounts=""):
+def available(root=ROOT, *, membership=None, mounts=""):
     root = Path(root)
     if root == ROOT and membership is None:
         groups = _process_groups(os.getpid(), _read(Path("/proc/self/cgroup")))
     else:
         groups = _groups(root, membership or "", mounts)
-    limits = (_headroom(path, version, for_readahead) for version, path in groups)
+    limits = (_headroom(path, version) for version, path in groups)
     return min((left for left in limits if left is not None), default=None)

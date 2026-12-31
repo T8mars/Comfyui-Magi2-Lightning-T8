@@ -22,7 +22,8 @@ from pathlib import Path
 import torch
 from safetensors import SafetensorError, safe_open
 
-from .t8_io import WindowsShard, windows_readinto, windows_readahead_workers, sector_window
+from .t8_io import (WindowsShard, windows_overlapped, windows_readinto,
+                    windows_readahead_workers, sector_window)
 from .t8_unmap import FileRows
 from . import t8_535
 from .unpack import fast_unpack
@@ -37,32 +38,56 @@ _EVICT_RESERVE_BYTES = 4 * _GIB
 _PROGRESSIVE_EVICT_BYTES = 512 * 1024**2
 
 
-def _container_available(root=Path("/sys/fs/cgroup"), *, for_readahead=False):
+def _container_available(root=Path("/sys/fs/cgroup")):
     """Bound cache growth by the actual group, including delegated Linux mounts."""
     if sys.platform != "linux" and not root.is_dir():
         return None
     from .t8_cgroup import available
-    return available(root, for_readahead=for_readahead)
+    return available(root)
+
+
+def _patched_host_available(total, path="/proc/meminfo"):
+    """Host MemAvailable if psutil reports a smaller machine than the kernel does.
+
+    Some container platforms replace psutil's totals with limit - memory.current,
+    which counts reclaimable file cache as used. The pod limit is applied below
+    from the cgroup itself, so take only the host's side from the kernel here.
+    """
+    if not sys.platform.startswith("linux") or not isinstance(total, int):
+        return None
+    try:
+        with open(path, encoding="ascii") as file:
+            info = {key: int(value.split()[0]) * 1024
+                    for key, value in (line.split(":", 1) for line in file) if value.split()}
+        return info["MemAvailable"] if total < info["MemTotal"] else None
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 def _available_ram(*, for_readahead=False):
     import psutil
-    available = psutil.virtual_memory().available
-    pod = _container_available(for_readahead=for_readahead)
-    if pod is None and sys.platform == "win32" and not for_readahead:
+    memory = psutil.virtual_memory()
+    available = memory.available
+    pod = _container_available()
+    if pod is not None:
+        host = _patched_host_available(getattr(memory, "total", None))
+        return min(available if host is None else host, pod)
+    if sys.platform == "win32" and not for_readahead:
         from . import t8_win_memory
         return t8_win_memory.cache_bound(available, t8_win_memory.snapshot())
-    return min(available, pod) if pod is not None else available
+    return available
 
 
 def _readahead_capacity():
     return _available_ram(for_readahead=True)
 
 
-def supports_readahead():
+def supports_readahead(profile="system"):
     if sys.platform == "win32":
         return windows_readahead_workers() > 0
-    return sys.platform.startswith("linux") and hasattr(os, "posix_fadvise")
+    # Direct reads never look in the page cache. Do not read each shard twice.
+    return (sys.platform.startswith("linux") and hasattr(os, "posix_fadvise")
+            and not windows_overlapped(profile))
 
 
 def _load_libc_io():
@@ -1692,7 +1717,7 @@ class PinnedStaging:
                 self.skipped_bytes += sum(item[1] for item in items) - routed
                 for job,pos,size in transfers:
                     fills,hits = job.complete(view[pos:pos+size],middle=copied_middle,
-                                              defer=fill_pool is not None)
+                                              defer=fill_pool is not None,pool=copy_pool,workers=nw)
                     if fills and fill_pool is not None:
                         deferred.append((job,view[pos:pos+size]))
                     self.row_fill_bytes += fills
@@ -1841,15 +1866,16 @@ class BankReader:
                 self._owns_staging = True
             self.pool = self._staging._get_pool()
             if _LIBC_PREAD is not None or windows_readinto():
+                profile = getattr(self._staging, "io_profile", "system")
                 for bank in (self.gate, self.down):
                     for spec in (getattr(bank, "_file_parts", None) or ()):
                         if spec is not None and spec[0] not in self._fds:
                             try:
-                                if _LIBC_PREAD is not None:
+                                stat = getattr(bank, "_source_stat", None)
+                                if stat is not None and (_LIBC_PREAD is None or windows_overlapped(profile)):
+                                    self._fds[spec[0]] = WindowsShard(spec[0], stat, profile)
+                                elif _LIBC_PREAD is not None:
                                     self._fds[spec[0]] = os.open(spec[0], os.O_RDONLY)
-                                elif bank._source_stat is not None:
-                                    self._fds[spec[0]] = WindowsShard(spec[0], bank._source_stat,
-                                        getattr(self._staging, "io_profile", "system"))
                             except OSError:
                                 pass
         if self.pool and self._fds and os.getenv("MAGI2_T8_PACK_DIR"):

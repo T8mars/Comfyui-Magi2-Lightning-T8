@@ -1,9 +1,10 @@
-"""Open a Windows shard for synchronous, sector-aligned reads only."""
+"""Open a shard for synchronous, sector-aligned reads only."""
 from __future__ import annotations
 
 import errno
 import io
 import os
+import sys
 
 
 if os.name == "nt":
@@ -51,6 +52,9 @@ def open_uncached(path) -> io.FileIO:
     aligned. A read straddling EOF may return fewer bytes than requested.
     Errors propagate to the shard reader so it can fall back to mapped data.
     """
+    if sys.platform.startswith("linux"):
+        from .t8_posix_io import open_uncached as open_direct
+        return open_direct(path)
     if os.name != "nt":
-        raise OSError(errno.ENOTSUP, "Uncached Windows reads require Windows")
+        raise OSError(errno.ENOTSUP, "Uncached shard reads require Windows or Linux")
     return io.FileIO(os.fsdecode(path), "rb", opener=_open_fd)

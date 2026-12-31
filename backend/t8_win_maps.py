@@ -28,8 +28,15 @@ def _identity(st):
     return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
 
 
-def enabled():
-    return sys.platform == "win32" and os.getenv("MAGI2_T8_BOUNDED_MAPS", "1") == "1"
+def enabled(profile="system"):
+    """Always on Windows. On Linux only for the direct reader.
+
+    Its staged core loads need exact tensor offsets, which a plain safetensors
+    handle does not expose. Other Linux profiles keep safetensors' own mapping.
+    """
+    from . import t8_posix_io
+    return ((sys.platform == "win32" or (profile == "windows_nvme" and t8_posix_io.enabled()))
+            and os.getenv("MAGI2_T8_BOUNDED_MAPS", "1") == "1")
 
 
 def _open(path, use_pread):
@@ -136,9 +143,9 @@ class _Slices:
 
 
 @contextmanager
-def core(path, *, active=True):
+def core(path, *, active=True, profile="system"):
     """Stream the core only. Routed expert reads retain their own staging path."""
-    if not active or not enabled():
+    if not active or not enabled(profile):
         with safe_open(path, framework="pt", device="cpu") as handle:
             yield handle
         return
@@ -147,7 +154,9 @@ def core(path, *, active=True):
     initial = path.stat()
     raw, positional = _open(path, True)
     with raw as handle:
-        if not positional:
+        if not positional and sys.platform == "win32":
+            # A legacy reader charges the whole file to the process there.
+            # Elsewhere its mapping is lazy and costs address space only.
             yield handle
             return
         with path.open("rb", buffering=0) as file:
@@ -165,7 +174,7 @@ def core(path, *, active=True):
 @contextmanager
 def layer(path, *, active=True):
     """Only mark shards that the caller will consume by direct row reads."""
-    with core(path,active=active) as handle:
+    with core(path,active=active,profile="windows_nvme") as handle:
         if isinstance(handle,_Slices):
             handle.streaming=True
             handle.stat=os.fstat(handle._file.fileno())
@@ -210,8 +219,9 @@ class SharedCore:
     mapping at safe_open time. Do this while preparing the model instead
     of repeating it at the high-memory end of every denoising step.
     """
-    def __init__(self,path):
+    def __init__(self,path,profile="system"):
         self.path=Path(path)
+        self.profile=profile
         self.pending=None
         self.current=None
         self.stamp=None
@@ -222,7 +232,7 @@ class SharedCore:
         if self.closed:
             raise RuntimeError("Closed MAGI-2 core")
         if self.current is None:
-            pending=core(self.path)
+            pending=core(self.path,profile=self.profile)
             handle=pending.__enter__()
             if not isinstance(handle,_Slices):
                 try:
@@ -261,7 +271,7 @@ class SharedLayers:
 
     Opening a fresh reader temporarily charges a full shard on some Windows
     builds. Do it before the optional caches fill. Never pin a legacy mmap
-    reader or keep handles in a cross-prompt weight session.
+    reader on Windows or keep handles in a cross-prompt weight session.
     """
     def __init__(self, paths, interrupt):
         from contextlib import ExitStack
@@ -311,7 +321,8 @@ def prepare(staging, files, banks, indices, interrupt):
     if staging is None or getattr(staging, "shards", None) is not None:
         return
     staging.shards = False
-    if not enabled() or os.getenv("MAGI2_T8_SHARD_HANDLES", "1") != "1":
+    if (not enabled(getattr(staging, "io_profile", "system"))
+            or os.getenv("MAGI2_T8_SHARD_HANDLES", "1") != "1"):
         return
     paths = [files[i+1] for i in indices] + list(banks)
     if not paths or len(paths) > 72:

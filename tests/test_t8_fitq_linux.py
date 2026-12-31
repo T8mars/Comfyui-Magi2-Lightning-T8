@@ -52,8 +52,7 @@ class LinuxMemory(TestCase):
                    stat=f"total_inactive_file {G}\ntotal_active_file {G}\n")
         self.files("memory/a/b", limit_in_bytes=16*G, usage_in_bytes=8*G)
         args = {"membership": "2:cpu:/other\n7:cpuacct,memory:/a/b"}
-        self.assertEqual(groups.available(self.root, **args), 3*G)
-        self.assertEqual(groups.available(self.root, for_readahead=True, **args), 4*G)
+        self.assertEqual(groups.available(self.root, **args), 4*G)
 
     def test_custom_mount_and_namespace(self):
         base = self.files("pod root", max=24*G, current=18*G)
@@ -152,17 +151,33 @@ class LinuxFITQ(TestCase):
         sys.modules[name] = pkg
         self.addCleanup(sys.modules.pop, name, None)
         spec.loader.exec_module(pkg)
-        for platform, expected in (("linux", "linux_pread"), ("win32", "windows_nvme")):
-            with patch.object(pkg.nodes, "sys", NS(platform=platform)):
+        from importlib import import_module
+        reader = import_module(name + ".backend.t8_posix_io")
+        for platform, direct, expected in (("linux", True, "windows_nvme"), ("linux", False, "linux_pread"),
+                                           ("win32", False, "windows_nvme")):
+            with patch.object(pkg.nodes, "sys", NS(platform=platform)), \
+                    patch.object(reader, "enabled", return_value=direct):
                 swap, = pkg.NODE_CLASS_MAPPINGS["T8MAGI2BlockSwap"]().settings(
                     0, 0, True, True, io_profile="auto_nvme")
                 self.assertEqual(swap.io_profile, expected)
                 result, = policy.settings(swap, ram_policy="fitq_auto")
                 self.assertEqual(result.fitq_residency, "auto")
         self.assertIn("auto_nvme", block.INPUT_TYPES()["optional"]["io_profile"][0])
-        with patch.object(nodes.sys, "platform", "linux"):
-            self.assertEqual(policy.settings(weights.Swap(), ram_policy="fitq_auto")[0].io_profile,
-                             "linux_pread")
+        for direct, expected in ((True, "windows_nvme"), (False, "linux_pread")):
+            with patch.object(nodes.sys, "platform", "linux"), \
+                    patch("backend.t8_posix_io.enabled", return_value=direct):
+                self.assertEqual(policy.settings(weights.Swap(), ram_policy="fitq_auto")[0].io_profile, expected)
+
+    def test_direct_reader_uses_the_shared_staging_path(self):
+        opts = weights.Swap(io_profile="windows_nvme", ram_policy="fitq_stream", fitq_residency="auto")
+        self.owner.direct_cache = True
+        with patch.object(linux.sys, "platform", "linux"):
+            linux.configure(self.owner, opts)
+        self.assertFalse(self.owner.fitq_pread)
+        self.assertEqual(self.owner.fitq_cache_backend, "linux_direct")
+        self.assertTrue(resident.supported(self.owner, opts))
+        report = dict(resident.report(self.owner), weight_format="magi2-fitq2-v1", fitq_residency_requested="auto")
+        self.assertIn("并行直读", t8_perf.describe(report))
 
     def test_unavailable_pread_and_capped_ram_report_why(self):
         with patch.object(linux.sys, "platform", "linux"), patch.object(weights, "_LIBC_PREAD", None):

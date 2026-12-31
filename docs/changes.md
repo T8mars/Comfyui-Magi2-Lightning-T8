@@ -1,5 +1,14 @@
 # 来源与改动
 
+## 未发布 · Linux 并行直读
+
+- `auto_nvme` 在 Linux 上改用 `O_DIRECT` 并行读取，主干、专家和文本编码器都受益，读过的权重不再另占一份系统页缓存。`linux_pread` 保留用于对照，`MAGI2_T8_POSIX_DIRECT=0` 可以切回。
+- 专家行缓存的拷贝分到多个线程，拷贝期间不再占住 Python 主线程。
+- 容器可用内存计入全部可回收的文件缓存，长时间运行后缓存上限不再逐步缩小。
+- 输出与原读取方式逐位一致，Windows 的读取方式不变。[设置与实测](linux.md)
+
+On Linux `auto_nvme` now reads the core, experts and text encoder with queued `O_DIRECT` requests. Row-cache copies run on several threads with the GIL released. Container headroom counts all reclaimable file cache. Outputs are unchanged. Set `MAGI2_T8_POSIX_DIRECT=0` or select `linux_pread` for the page-cache reader.
+
 ## MAGI-2 Lightning · T8 v1.3.1
 
 新增 [103 号工作流](dmd2.md)，使用 FITQ 1.35bpw、DMD2 v4 g0120、强度 1.0、6 步和自动专家缓存，默认生成 5 秒高速对打。权重单独下载。原有七份模板保持不变。

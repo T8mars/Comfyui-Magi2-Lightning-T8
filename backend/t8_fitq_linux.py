@@ -15,7 +15,8 @@ def configure(cache, options):
     """Allow native FITQ caching only on an actual Linux pread path.
 
     Old workflows used windows_nvme as the only selectable accelerated profile.
-    Never turn on Windows handles, bulk loaders or file unmapping on Linux.
+    With O_DIRECT that profile shares the staging, bulk loading and unmapping
+    of the Windows reader. linux_pread stays on the page-cache path.
     """
     from . import weights
     cache.fitq_pread = False
@@ -31,6 +32,9 @@ def configure(cache, options):
     elif (os.getenv("MAGI2_T8_HOT_ROWS", "1") != "1" or
           os.getenv("MAGI2_T8_GATHER", "1") == "0" or os.getenv("MAGI2_T8_PACK_DIR")):
         reason = "当前环境关闭了专家行缓存，或启用了独立打包目录"
+    elif sys.platform.startswith("linux") and cache.direct_cache:
+        if weights.torch.version.hip:
+            reason = "当前只支持 NVIDIA CUDA"
     elif sys.platform.startswith("linux"):
         if options.io_profile not in ("windows_nvme", "linux_pread"):
             reason = "请选择 auto_nvme 并启用预取"
@@ -46,7 +50,8 @@ def configure(cache, options):
         cache.fitq_cache_reason = reason
         log.info("T8 FITQ 未启用专家缓存，%s。", reason)
     else:
-        cache.fitq_cache_backend = "linux_pread" if cache.fitq_pread else "windows_nvme"
+        cache.fitq_cache_backend = ("linux_pread" if cache.fitq_pread else
+                                    "linux_direct" if sys.platform.startswith("linux") else "windows_nvme")
         log.info("T8 FITQ 专家缓存读取方式 %s，等待分配可用内存。", cache.fitq_cache_backend)
 
 
@@ -120,7 +125,8 @@ def read_rows(staging, slab, pos, tensor, fd, off, rows, active, pool):
             prev = b
         if prev < count:
             slab[pos + prev*stride:pos + size].zero_()
-    fills, hits = job.complete(memoryview(slab.numpy())[pos:pos + size])
+    fills, hits = job.complete(memoryview(slab.numpy())[pos:pos + size],
+                               pool=pool, workers=staging._copy_workers)
     staging.row_fill_bytes += fills
     staging.row_hit_bytes += hits
     staging.skipped_bytes += size - total - hits
