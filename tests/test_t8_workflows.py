@@ -75,9 +75,9 @@ class WorkflowTests(unittest.TestCase):
 
     def test_only_recommended_canvases_are_installed(self):
         paths = list(recommended.canvases())
-        self.assertEqual(len(paths), 7)
-        self.assertEqual(len({UUID(g["id"]) for _, g in paths}), 7)
-        for number, (p, graph) in zip((82, 83, 86, 91, 97, 98, 102), paths):
+        self.assertEqual(len(paths), 8)
+        self.assertEqual(len({UUID(g["id"]) for _, g in paths}), 8)
+        for number, (p, graph) in zip((82, 83, 86, 91, 97, 98, 102, 103), paths):
             with self.subTest(number=number):
                 self.assertTrue(p.name.startswith(f"{number}_"))
                 self.assertEqual(p.parent, WORKFLOWS)
@@ -87,7 +87,7 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(api["27"]["inputs"]["expert_policy"], "full")
                 self.assertEqual(api["2"]["inputs"]["model"], "MAGI-2-FITQ/1.35bpw")
                 self.assertEqual(api["27"]["inputs"]["ram_policy"] == "fitq_auto",
-                                 number in (97, 98, 102))
+                                 number in (97, 98, 102, 103))
                 for n in graph["nodes"]:
                     self.assertRegex(n["title"], r"[一-龥]")
                     for port in n["inputs"] + n["outputs"]:
@@ -95,6 +95,20 @@ class WorkflowTests(unittest.TestCase):
                 if number == 102:
                     self.assertEqual(api["4"]["inputs"]["selected_outputs"], "1, 2, 3")
                     self.assertEqual(api["4"]["inputs"]["step_counts"], "8, 16, 25")
+                elif number == 103:
+                    from backend.t8_dmd import G0120
+                    self.assertEqual(api["22"]["class_type"], "T8MAGI2NativeLoRA")
+                    self.assertEqual(api["22"]["inputs"], dict(model=["2", 0], lora_name=G0120,
+                                                               strength=1., strict=True))
+                    self.assertEqual(api["23"]["inputs"]["source"], ["22", 1])
+                    self.assertEqual(api["3"]["inputs"]["clip"], ["2", 1])
+                    self.assertIn("横踢", api["3"]["inputs"]["text"])
+                    self.assertEqual(api["4"]["inputs"], dict(width=848, height=480,
+                                     seconds=5., fps=20., steps=6, seed=42, acceleration="full",
+                                     model=["22", 0], positive=["3", 0]))
+                    self.assertEqual(api["1"]["inputs"]["ram_cache_gb"], -1)
+                    self.assertEqual(api["1"]["inputs"]["attention"], "sage_fine")
+                    self.assertEqual(api["42"]["inputs"]["experts"], "int8")
                 elif number == 86:
                     self.assertEqual(api["45"]["inputs"]["steps"], 8)
                     self.assertEqual(api["22"]["inputs"]["strength"], 0)
@@ -157,7 +171,10 @@ class WorkflowTests(unittest.TestCase):
             if kind == "text_encoder":
                 return {"Qwen3.5-27B-Q4_K_M.gguf": None}
             return {}
-        with patch.object(package.nodes, "_models", side_effect=installed), \
+        from backend.t8_dmd import G0042, G0120
+        folders = SimpleNamespace(get_filename_list=lambda kind: [G0042, G0120] if kind == "loras" else [])
+        with patch.dict(sys.modules, {"folder_paths": folders}), \
+             patch.object(package.nodes, "_models", side_effect=installed), \
              patch.object(reader,"names",return_value=["T8_aviator_fox.safetensors"]):
             for mode, graph, api in all_pairs():
                 for n in graph["nodes"]:

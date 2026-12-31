@@ -12,9 +12,13 @@ Tea in a bamboo courtyard · Text only · 848×480 · 8 full steps · No acceler
 
 [With audio](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 seconds](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4)
 
-## v1.3.0 · Linux caching and seven recommended workflows
+## v1.3.1 · Six-step DMD2 v4 workflow
 
-Use **97** for a five-second shot on a 64 GB machine. With 32 GB or other applications open, use **82**. Choose **83** for ten seconds if speed matters most. All seven examples use FITQ 1.35bpw. They have Chinese labels and notes, with the original filenames and node IDs preserved.
+**103 · Fast sparring**　[Download the workflow PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [DMD2 v4 g0120 weights](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
+
+Save the original weights in `ComfyUI/models/loras/`. Refresh the model list and load 103. It already has the adapter wired at strength 1.0, six steps, 848×480, 20 fps and five seconds. The other seven templates do not need DMD2.
+
+Use **97** for a five-second shot on a 64 GB machine. With 32 GB or other applications open, use **82**. Choose **83** for ten seconds if speed matters most. All eight examples use FITQ 1.35bpw. They have Chinese labels and notes, with the original filenames and node IDs preserved.
 
 [Linux and container setup](docs/linux.md) · [Revised DMD2 v3 and experimental v4](docs/dmd2.md) · [Importable workflow gallery](docs/workflow-images.md)
 
@@ -29,10 +33,11 @@ Use **97** for a five-second shot on a 64 GB machine. With 32 GB or other applic
 | **86**　Two images · KSampler · Optional LoRA | 32 GB · 16 GB | [JSON](example_workflows/86_T8_FITQ_1.35_INT8_首尾BF16_KSampler_双图_LoRA_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/86.png) |
 | **91**　3 s preview · Sage + SOL | 64 GB · 24 GB | [JSON](example_workflows/91_T8_FITQ_1.35_INT8_Sage_SOL_480P_3秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/91.png) |
 | **102**　Action test · 256×144 · 8/16/25 steps | 32 GB · 16 GB | [JSON](example_workflows/102_T8_FITQ_1.35_动作_同镜8-16-25步_256x144_自动缓存.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/102.png) |
+| **103**　DMD2 v4 · Fast sparring · 6 steps · 5 s | 64 GB · 16 GB | [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) |
 
 Restart ComfyUI, open a template or drag the original PNG or JSON onto the canvas. Hardware figures are starting points. The 12 GB profile was tested with an allocator cap on a larger GPU. Keep prefetch enabled and select `auto_nvme`. On Linux, `fitq_auto` uses the memory available to the current container. The Linux reader has been tested on CPU with actual FITQ rows. End-to-end GPU measurements below are from Windows.
 
-For **86**, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) to `ComfyUI/input/` or choose your own images. LoRA strength starts at zero. **102** produces three small clips by default. The other workflows run eight full steps by default.
+For **86**, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) to `ComfyUI/input/` or choose your own images. LoRA strength starts at zero. **102** produces three small clips by default. **103** runs six steps with v4 enabled. The other six templates run eight full steps by default.
 
 Start with `sage_fine` for detail. For extra speed, `sage_sol_fast` keeps Sage at both ends and switches to sparse attention in between. Motion details can change. Cache limits apply to cached weights only.
 

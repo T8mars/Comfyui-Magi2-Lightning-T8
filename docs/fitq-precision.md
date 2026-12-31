@@ -1,6 +1,6 @@
 # FITQ 1.35 · 计算精度 / Projection precision
 
-[中文首页](../README.md) · [English home](../README_EN.md) · [v1.2.0 · FP8 成片](fitq-cache.md) · [FP8 clips](fitq-cache-en.md) · [7 workflows](workflow-images.md) · [逐步计时 / Per-step data](fitq-110.json)
+[中文首页](../README.md) · [English home](../README_EN.md) · [v1.2.0 · FP8 成片](fitq-cache.md) · [FP8 clips](fitq-cache-en.md) · [8 workflows](workflow-images.md) · [逐步计时 / Per-step data](fitq-110.json)
 
 ## 先试 82 号 / Start with 82
 

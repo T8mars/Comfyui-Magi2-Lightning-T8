@@ -1,4 +1,11 @@
 # 来源与改动
+
+## MAGI-2 Lightning · T8 v1.3.1
+
+新增 [103 号工作流](dmd2.md)，使用 FITQ 1.35bpw、DMD2 v4 g0120、强度 1.0、6 步和自动专家缓存，默认生成 5 秒高速对打。权重单独下载。原有七份模板保持不变。
+
+New workflow 103 uses FITQ 1.35bpw, DMD2 v4 at strength 1.0, six steps and adaptive caching. It generates a five-second sparring clip. Download the adapter separately. The other seven templates are unchanged.
+
 ## MAGI-2 Lightning · T8 v1.3.0
 
 - [Linux FITQ 自动缓存](linux.md)支持按需读取、命中统计、低显存逐头分配和可见容器内存限制。旧工作流的 `windows_nvme` 在 Linux 上也可走 `pread`。Windows 沿用原读取方式。

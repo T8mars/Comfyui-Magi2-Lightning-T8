@@ -10,7 +10,7 @@ Drag the [5 second workflow](media/workflows/97.png) or [10 second workflow](med
 - The templates leave vram_cache_gb at 0. GPU memory is still required for inference. An automatic GPU cache can change batch and chunk sizes.
 - The planner checks current RAM and Windows commit headroom or visible Linux cgroup limits. Core weights take priority below a 7 GiB cache budget. Above that, contiguous experts can remain in memory across steps. The cache may release expert rows between steps if available memory falls below 8 GiB. The process needs memory in addition to the weight cache.
 - At zero GPU weight cache the 1.35bpw experts need 66.75 GiB for codes and about 2.53 GiB for scales. Allow another 4 GiB for the core and additional room for the system. Capacity was checked against real shard headers. A 128 GB machine has not been benchmarked.
-- Benchmark IDs are historical. Only 82, 83, 86, 91, 97, 98 and 102 are packaged. Workflow 92 uses a 24 GiB host limit for five seconds, 93 does the same for ten seconds and 94 requests 16 GiB. Workflow 95 selects frequently routed rows and can fragment reads. Workflow 96 prioritizes the shared core. The default and existing workflows retain their original choices.
+- Benchmark IDs are historical. Only 82, 83, 86, 91, 97, 98, 102 and 103 are packaged. Workflow 92 uses a 24 GiB host limit for five seconds, 93 does the same for ten seconds and 94 requests 16 GiB. Workflow 95 selects frequently routed rows and can fragment reads. Workflow 96 prioritizes the shared core. The default and existing workflows retain their original choices.
 
 Read the execution report for actual residency and cache hits. Host hits still require transfers to the GPU. Less disk activity need not produce a proportional runtime gain.
 

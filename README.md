@@ -12,9 +12,13 @@
 
 [有声原片](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-t8-sage-sol.mp4) · [5 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-5s.mp4) · [10 秒](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/tea-10s.mp4)
 
-## v1.3.0 · Linux 自动专家缓存与 7 份中文工作流
+## v1.3.1 · 新增 DMD2 v4 六步工作流
 
-**64 GB 内存、5 秒日常镜头从 97 开始。** 32 GB 内存或同时运行其他任务选 82。10 秒速度优先选 83，想少读盘选 98。七份都用 FITQ 1.35bpw，保留原文件名。设备建议、操作说明和节点标题写进了画布。
+**103 · 高速对打**　[下载可导入的 PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [工作流 JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [下载 v4 g0120 权重](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
+
+将权重原文件放入 `ComfyUI/models/loras/`，刷新模型列表，打开 103 即可。LoRA 已接好，强度 1.0，6 步，848×480，20 帧/秒，5 秒。其余 7 份工作流无需下载 DMD2。
+
+**64 GB 内存、5 秒日常镜头从 97 开始。** 32 GB 内存或同时运行其他任务选 82。10 秒速度优先选 83，想少读盘选 98。八份都用 FITQ 1.35bpw，原有文件名不变。设备建议、操作说明和节点标题写进了画布。
 
 [Linux 与云端设置](docs/linux.md) · [修订版 DMD2 v3 与实验版 v4](docs/dmd2.md) · [可导入的工作流图册](docs/workflow-images.md)
 
@@ -29,10 +33,11 @@
 | **86**　双图 · KSampler · 可选 LoRA | 32 GB · 16 GB | [JSON](example_workflows/86_T8_FITQ_1.35_INT8_首尾BF16_KSampler_双图_LoRA_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/86.png) |
 | **91**　3 秒预览 · Sage + SOL | 64 GB · 24 GB | [JSON](example_workflows/91_T8_FITQ_1.35_INT8_Sage_SOL_480P_3秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/91.png) |
 | **102**　动作对比 · 256×144 · 8/16/25 步 | 32 GB · 16 GB | [JSON](example_workflows/102_T8_FITQ_1.35_动作_同镜8-16-25步_256x144_自动缓存.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/102.png) |
+| **103**　DMD2 v4 · 高速对打 · 6 步 · 5 秒 | 64 GB · 16 GB | [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) |
 
 重启 ComfyUI，打开示例模板，或把 JSON、PNG 原图拖入画布。硬件数字供起步参考，12 GB 档通过大显卡限制分配器测试。保持预取开启，读取方式选 `auto_nvme`。Linux 的 `fitq_auto` 会参考容器可用内存。Linux 已验证真实分片的 CPU 读取和命中，以下整段 GPU 数据来自 Windows。
 
-**86** 可选自己的两张图，也可把 [sample_inputs](sample_inputs/) 里的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`。LoRA 强度默认 0。**102** 默认连续生成三段低分辨率动作对照。其余工作流默认完整 8 步。
+**86** 可选自己的两张图，也可把 [sample_inputs](sample_inputs/) 里的 `aviator.jpg` 和 `fox.jpg` 复制到 `ComfyUI/input/`。LoRA 强度默认 0。**102** 默认连续生成三段低分辨率动作对照。**103** 已开启 v4，默认 6 步。其余六份默认完整 8 步。
 
 追求细节先用 `sage_fine`。想再快些可试 `sage_sol_fast`，它保留首尾的 Sage 计算，中间步骤采用稀疏注意力，可能改变运动细节。缓存上限只约束权重缓存。
 

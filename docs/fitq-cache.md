@@ -8,7 +8,7 @@
 
 重启 ComfyUI，拖入 [97 号 PNG](media/workflows/97.png)，改提示词后运行。生成 10 秒用 [98 号](media/workflows/98.png)。两份模板均为 848 × 480、20 fps、8 个完整步骤、完整路由、Sage Fine、INT8 计算。要用 BF16，在计算精度节点把 dense 和 experts 都改为 bf16。
 
-[七份推荐工作流](../example_workflows/) · [导出 API](workflow-images.md) · [Linux 与容器](linux.md) · [模型与下载位置](model-layout.md)
+[八份推荐工作流](../example_workflows/) · [导出 API](workflow-images.md) · [Linux 与容器](linux.md) · [模型与下载位置](model-layout.md)
 
 | 设置 | 用法 |
 | --- | --- |
@@ -29,7 +29,7 @@
 
 ## 历史对照
 
-下文保留测试时的编号。当前入口只提供 82、83、86、91、97、98 和 102。
+下文保留测试时的编号。当前入口只提供 82、83、86、91、97、98、102 和 103。
 
 92、93 号申请连续专家缓存，上限 24 GiB，94 号为 16 GiB。95 号按首次使用频率保留，可能造成大量分散读取，仅供实验。96 号优先缓存主干。旧工作流沿用原设置。
 

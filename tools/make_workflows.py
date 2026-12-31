@@ -1,4 +1,4 @@
-"""Validate the seven shipped canvases or export their ComfyUI API prompts.
+"""Validate the shipped canvases or export their ComfyUI API prompts.
 
     python tools/make_workflows.py
     python tools/make_workflows.py --api-dir exported_api
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "example_workflows"
-RECOMMENDED = (82, 83, 86, 91, 97, 98, 102)
+RECOMMENDED = (82, 83, 86, 91, 97, 98, 102, 103)
 
 
 def canvases():
