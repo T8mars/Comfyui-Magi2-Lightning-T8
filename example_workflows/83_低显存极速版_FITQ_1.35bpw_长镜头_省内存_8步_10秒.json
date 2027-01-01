@@ -1,13 +1,13 @@
 {
-  "id": "53cbb417-1e01-52d0-b73f-a3f577357830",
-  "revision": 0,
+  "id": "e1adc65e-5401-52a2-9675-d2b2b40e1567",
+  "revision": 1,
   "last_node_id": 42,
   "last_link_id": 16,
   "nodes": [
     {
       "id": 1,
       "type": "T8MAGI2BlockSwap",
-      "title": "内存 32 GB 起 · 预取与缓存",
+      "title": "建议显存 16 GB · 预取与缓存",
       "pos": [
         25,
         100
@@ -169,7 +169,7 @@
     {
       "id": 2,
       "type": "T8MAGI2NativeLoader",
-      "title": "加载模型与文本编码器",
+      "title": "低显存极速版 · 1.35bpw · 加载模型",
       "pos": [
         25,
         910
@@ -299,7 +299,7 @@
     {
       "id": 4,
       "type": "T8MAGI2NativeSampler",
-      "title": "采样 5 秒 · 8 步",
+      "title": "采样 10 秒 · 8 步",
       "pos": [
         475,
         380
@@ -366,7 +366,7 @@
       "widgets_values": [
         848,
         480,
-        5.0,
+        10.0,
         20.0,
         8,
         42,
@@ -376,7 +376,7 @@
       "widgets_values_named": {
         "width": 848,
         "height": 480,
-        "seconds": 5.0,
+        "seconds": 10.0,
         "fps": 20.0,
         "steps": 8,
         "seed": 42,
@@ -407,10 +407,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**内存 32 GB 起，显存 12 GB 可先试这份。**\n\n权重缓存限 4 GiB。显存缓存设为 0，显卡仍负责计算。"
+        "**内存 32 GB 起，建议显存 16 GB 以上。**\n\n长镜头占用较高。12 GB 显存可先跑 82。"
       ],
       "widgets_values_named": {
-        "text": "**内存 32 GB 起，显存 12 GB 可先试这份。**\n\n权重缓存限 4 GiB。显存缓存设为 0，显卡仍负责计算。"
+        "text": "**内存 32 GB 起，建议显存 16 GB 以上。**\n\n长镜头占用较高。12 GB 显存可先跑 82。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -754,13 +754,13 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "video/T8/FITQ_precision/82_int8_all",
+        "video/T8/FITQ_precision/83_int8_all",
         "mp4",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/T8/FITQ_precision/82_int8_all",
+        "filename_prefix": "video/T8/FITQ_precision/83_int8_all",
         "format": "mp4",
         "format.codec": "auto",
         "codec": "auto"
@@ -771,7 +771,7 @@
     {
       "id": 21,
       "type": "MarkdownNote",
-      "title": "省内存 · 5 秒文戏 · 使用说明",
+      "title": "省内存 · 10 秒长镜头 · 使用说明",
       "pos": [
         1375,
         668
@@ -789,10 +789,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**848 × 480 · 20 帧/秒 · 100 帧**\n\n常规对白先用 8 步。显存紧张时先缩短时长，动作复杂时可试 16 步。\n\n只需修改提示词和随机种子。视频会保留原声和原始帧率。\n\n读取方式选 **auto_nvme**。Windows 和 Linux 会自动选择对应的读取方式。"
+        "**848 × 480 · 20 帧/秒 · 200 帧**\n\n优先速度用这份。内存宽裕、希望减少重复读取时可选 98。\n\n只需修改提示词和随机种子。视频会保留原声和原始帧率。\n\n读取方式选 **auto_nvme**。Windows 和 Linux 会自动选择对应的读取方式。"
       ],
       "widgets_values_named": {
-        "text": "**848 × 480 · 20 帧/秒 · 100 帧**\n\n常规对白先用 8 步。显存紧张时先缩短时长，动作复杂时可试 16 步。\n\n只需修改提示词和随机种子。视频会保留原声和原始帧率。\n\n读取方式选 **auto_nvme**。Windows 和 Linux 会自动选择对应的读取方式。"
+        "text": "**848 × 480 · 20 帧/秒 · 200 帧**\n\n优先速度用这份。内存宽裕、希望减少重复读取时可选 98。\n\n只需修改提示词和随机种子。视频会保留原声和原始帧率。\n\n读取方式选 **auto_nvme**。Windows 和 Linux 会自动选择对应的读取方式。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -931,14 +931,14 @@
   "groups": [
     {
       "id": 1,
-      "title": "01   省内存 · 5 秒文戏",
+      "title": "01   低显存极速版 · 1.35bpw",
       "bounding": [
         0,
         0,
         420,
         1360
       ],
-      "color": "#7767a3",
+      "color": "#28756f",
       "font_size": 23,
       "flags": {}
     },

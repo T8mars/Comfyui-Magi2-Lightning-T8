@@ -8,7 +8,7 @@
 
 重启 ComfyUI，拖入 [97 号 PNG](media/workflows/97.png)，改提示词后运行。生成 10 秒用 [98 号](media/workflows/98.png)。两份模板均为 848 × 480、20 fps、8 个完整步骤、完整路由、Sage Fine、INT8 计算。要用 BF16，在计算精度节点把 dense 和 experts 都改为 bf16。
 
-[八份推荐工作流](../example_workflows/) · [导出 API](workflow-images.md) · [Linux 与容器](linux.md) · [模型与下载位置](model-layout.md)
+[全部推荐工作流](../example_workflows/) · [导出 API](workflow-images.md) · [Linux 与容器](linux.md) · [模型与下载位置](model-layout.md)
 
 | 设置 | 用法 |
 | --- | --- |
@@ -54,7 +54,7 @@
 
 ## FP8、INT8 与原生投影
 
-另一组 480p 文戏使用 16 GiB 主机缓存上限和自动显存缓存，适合显存充足的机器。请求 3 秒，实际 78 帧、25 fps、3.12 秒，32,070 tokens。首尾两步用 Sage，中间六步用 SOL。完整路由，8 步，种子 42，无 LoRA。三份工作流只改变稠密和专家投影精度以及保存路径，未设显存分配器限额。
+当前 91 号默认关闭显存权重缓存。下表的历史对照使用 16 GiB 主机缓存上限和自动显存缓存，适合显存充足的机器。请求 3 秒，实际 78 帧、25 fps、3.12 秒，32,070 tokens。首尾两步用 Sage，中间六步用 SOL。完整路由，8 步，种子 42，无 LoRA。三份工作流只改变稠密和专家投影精度以及保存路径，未设显存分配器限额。
 
 | 工作流 / Workflow | 8 steps (s) | Total (s) | VRAM (GiB) | SSIM Y vs 76 | Video + audio |
 |---|---:|---:|---:|---:|---|

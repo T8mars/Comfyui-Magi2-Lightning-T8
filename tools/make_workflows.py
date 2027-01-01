@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "example_workflows"
-RECOMMENDED = (82, 83, 86, 91, 97, 98, 102, 103)
+RECOMMENDED = (82, 83, 86, 91, 97, 98, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113)
 
 
 def canvases():

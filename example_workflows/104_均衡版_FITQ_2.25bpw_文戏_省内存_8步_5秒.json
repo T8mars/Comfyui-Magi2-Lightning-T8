@@ -1,5 +1,5 @@
 {
-  "id": "ded45f94-51aa-5958-a0c2-bd8e9686f77e",
+  "id": "2b120cf1-e052-5820-b102-e6cc124f05c8",
   "revision": 0,
   "last_node_id": 42,
   "last_link_id": 16,
@@ -7,7 +7,7 @@
     {
       "id": 1,
       "type": "T8MAGI2BlockSwap",
-      "title": "建议显存 24 GB · 预取与缓存",
+      "title": "省内存 · 权重缓存 4 GiB",
       "pos": [
         25,
         100
@@ -40,10 +40,10 @@
         0,
         true,
         true,
-        16,
-        -1,
+        4,
+        0,
         "auto",
-        "sage_sol_fast",
+        "sage_fine",
         "auto_nvme"
       ],
       "widgets_values_named": {
@@ -51,10 +51,10 @@
         "token_chunk": 0,
         "prefetch": true,
         "fast_grouped_mm": true,
-        "ram_cache_gb": 16,
-        "vram_cache_gb": -1,
+        "ram_cache_gb": 4,
+        "vram_cache_gb": 0,
         "int4_kernel": "auto",
-        "attention": "sage_sol_fast",
+        "attention": "sage_fine",
         "io_profile": "auto_nvme"
       },
       "color": "#473967",
@@ -101,13 +101,13 @@
       "widgets_values": [
         "full",
         "wide256",
-        "hot_rows",
+        "fitq_stream",
         "per_clip"
       ],
       "widgets_values_named": {
         "expert_policy": "full",
         "io_window": "wide256",
-        "ram_policy": "hot_rows",
+        "ram_policy": "fitq_stream",
         "projection_policy": "per_clip"
       },
       "color": "#473967",
@@ -116,7 +116,7 @@
     {
       "id": 42,
       "type": "T8MAGI2FITQPrecision",
-      "title": "计算精度 · 全程八位整数",
+      "title": "投影精度 · 首尾 BF16 · 中间 INT8",
       "pos": [
         25,
         690
@@ -155,13 +155,13 @@
         "int8",
         "int8",
         "auto",
-        "all"
+        "middle"
       ],
       "widgets_values_named": {
         "dense": "int8",
         "experts": "int8",
         "qk_rope": "auto",
-        "window": "all"
+        "window": "middle"
       },
       "color": "#164c43",
       "bgcolor": "#15332f"
@@ -169,7 +169,7 @@
     {
       "id": 2,
       "type": "T8MAGI2NativeLoader",
-      "title": "加载模型与文本编码器",
+      "title": "均衡版 · 2.25bpw · 加载模型",
       "pos": [
         25,
         910
@@ -236,12 +236,12 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "MAGI-2-FITQ/1.35bpw",
+        "MAGI-2-FITQ/2.25bpw",
         "Qwen3.5-27B-Q4_K_M.gguf",
         false
       ],
       "widgets_values_named": {
-        "model": "MAGI-2-FITQ/1.35bpw",
+        "model": "MAGI-2-FITQ/2.25bpw",
         "text_encoder": "Qwen3.5-27B-Q4_K_M.gguf",
         "keep_cache": false
       },
@@ -299,7 +299,7 @@
     {
       "id": 4,
       "type": "T8MAGI2NativeSampler",
-      "title": "快速预览 3 秒 · 8 步",
+      "title": "采样 5 秒 · 8 步",
       "pos": [
         475,
         380
@@ -366,8 +366,8 @@
       "widgets_values": [
         848,
         480,
-        3.0,
-        25.0,
+        5.0,
+        20.0,
         8,
         42,
         "fixed",
@@ -376,8 +376,8 @@
       "widgets_values_named": {
         "width": 848,
         "height": 480,
-        "seconds": 3.0,
-        "fps": 25.0,
+        "seconds": 5.0,
+        "fps": 20.0,
         "steps": 8,
         "seed": 42,
         "control_after_generate": "fixed",
@@ -389,7 +389,7 @@
     {
       "id": 41,
       "type": "MarkdownNote",
-      "title": "推荐配置与内存说明",
+      "title": "加载 2.25bpw 分片",
       "pos": [
         25,
         1162
@@ -407,10 +407,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**适合显存 24 GB、内存 64 GB 或更高的设备。**\n\n空间筛选可能改变细节。正式出片可用 82 或 97。"
+        "**选择 MAGI-2-FITQ/2.25bpw。**\n\n权重缓存上限 4 GiB。内存充足时可改用 108 或 109 号。"
       ],
       "widgets_values_named": {
-        "text": "**适合显存 24 GB、内存 64 GB 或更高的设备。**\n\n空间筛选可能改变细节。正式出片可用 82 或 97。"
+        "text": "**选择 MAGI-2-FITQ/2.25bpw。**\n\n权重缓存上限 4 GiB。内存充足时可改用 108 或 109 号。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -700,14 +700,14 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        25.0,
+        20.0,
         "auto",
         "sRGB",
         "auto",
         "none"
       ],
       "widgets_values_named": {
-        "fps": 25.0,
+        "fps": 20.0,
         "bit_depth": "auto",
         "color_space": "sRGB",
         "chroma_subsampling": "auto",
@@ -754,13 +754,13 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "video/T8/FITQ_precision/91_int8_all",
+        "video/MAGI2-T8/fitq225_104",
         "mp4",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/T8/FITQ_precision/91_int8_all",
+        "filename_prefix": "video/MAGI2-T8/fitq225_104",
         "format": "mp4",
         "format.codec": "auto",
         "codec": "auto"
@@ -771,7 +771,7 @@
     {
       "id": 21,
       "type": "MarkdownNote",
-      "title": "快速预览 · 3 秒 · 使用说明",
+      "title": "文戏 · 8 步均衡版",
       "pos": [
         1375,
         668
@@ -789,10 +789,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**848 × 480 · 25 帧/秒 · 78 帧**\n\n快速检查人物、构图和镜头运动。中段使用稀疏注意力，动作细节可能有变化。\n\n模型会按帧组对齐长度。帧率保持 25 即可。"
+        "**848 × 480 · 20 帧/秒 · 100 帧**\n\n完整采样 8 步。首尾保留 BF16 投影，中间 6 步尝试 INT8。保持 Sage Fine 和全部专家路由。\n\n修改提示词和种子即可。需要原生 16 帧/秒时，在采样器里填 16，保持合成节点的帧率连线。"
       ],
       "widgets_values_named": {
-        "text": "**848 × 480 · 25 帧/秒 · 78 帧**\n\n快速检查人物、构图和镜头运动。中段使用稀疏注意力，动作细节可能有变化。\n\n模型会按帧组对齐长度。帧率保持 25 即可。"
+        "text": "**848 × 480 · 20 帧/秒 · 100 帧**\n\n完整采样 8 步。首尾保留 BF16 投影，中间 6 步尝试 INT8。保持 Sage Fine 和全部专家路由。\n\n修改提示词和种子即可。需要原生 16 帧/秒时，在采样器里填 16，保持合成节点的帧率连线。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -931,14 +931,14 @@
   "groups": [
     {
       "id": 1,
-      "title": "01   快速预览 · 3 秒",
+      "title": "01   均衡版 · 2.25bpw",
       "bounding": [
         0,
         0,
         420,
         1360
       ],
-      "color": "#7767a3",
+      "color": "#345f9d",
       "font_size": 23,
       "flags": {}
     },

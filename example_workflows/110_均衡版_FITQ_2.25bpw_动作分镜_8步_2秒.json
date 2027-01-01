@@ -1,5 +1,5 @@
 {
-  "id": "2c6ac4e0-7069-5426-85b1-b31d49c027a3",
+  "id": "39564765-eae9-586d-b35c-08d9a987d85d",
   "revision": 0,
   "last_node_id": 40,
   "last_link_id": 14,
@@ -7,7 +7,7 @@
     {
       "id": 1,
       "type": "T8MAGI2BlockSwap",
-      "title": "步数对照 · 内存自动分配",
+      "title": "分镜采样 · 自动缓存",
       "pos": [
         25,
         100
@@ -116,7 +116,7 @@
     {
       "id": 2,
       "type": "T8MAGI2ComfyLoader",
-      "title": "加载视频模型",
+      "title": "均衡版 · 2.25bpw · 加载模型",
       "pos": [
         25,
         690
@@ -153,11 +153,11 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "MAGI-2-FITQ/1.35bpw",
+        "MAGI-2-FITQ/2.25bpw",
         false
       ],
       "widgets_values_named": {
-        "model": "MAGI-2-FITQ/1.35bpw",
+        "model": "MAGI-2-FITQ/2.25bpw",
         "keep_cache": false
       },
       "color": "#473967",
@@ -237,7 +237,7 @@
     {
       "id": 40,
       "type": "MarkdownNote",
-      "title": "先比较第一组动作",
+      "title": "每行一镜 · 共三镜",
       "pos": [
         925,
         100
@@ -255,10 +255,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "内存 32 GB 起，建议显存 16 GB 以上。\n\n每行一个动作，保留 2 到 12 行。默认只跑第一组。"
+        "三条动作分别跑 8 步。只想看一条时，可将「输出编号」改成 1、2 或 3。"
       ],
       "widgets_values_named": {
-        "text": "内存 32 GB 起，建议显存 16 GB 以上。\n\n每行一个动作，保留 2 到 12 行。默认只跑第一组。"
+        "text": "三条动作分别跑 8 步。只想看一条时，可将「输出编号」改成 1、2 或 3。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -266,7 +266,7 @@
     {
       "id": 4,
       "type": "T8MAGI2MixedStepSampler",
-      "title": "同一种子对照 8、16、25 步",
+      "title": "动作分镜 · 每镜完整 8 步",
       "pos": [
         925,
         380
@@ -328,8 +328,8 @@
         144,
         2.0,
         12.5,
-        "compare",
-        "8, 16, 25",
+        "per_shot",
+        "8, 8, 8",
         34761,
         "fixed",
         "",
@@ -343,8 +343,8 @@
         "height": 144,
         "seconds": 2.0,
         "fps": 12.5,
-        "layout": "compare",
-        "step_counts": "8, 16, 25",
+        "layout": "per_shot",
+        "step_counts": "8, 8, 8",
         "seed": 34761,
         "control_after_generate": "fixed",
         "shot_sizes": "",
@@ -695,13 +695,13 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "video/MAGI2-T8/fitq135_motion_102",
+        "video/MAGI2-T8/fitq225_110",
         "mp4",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/MAGI2-T8/fitq135_motion_102",
+        "filename_prefix": "video/MAGI2-T8/fitq225_110",
         "format": "mp4",
         "format.codec": "auto",
         "codec": "auto"
@@ -712,7 +712,7 @@
     {
       "id": 21,
       "type": "MarkdownNote",
-      "title": "动作对照 · 三档步数 · 使用说明",
+      "title": "低分辨率试动作 · 使用说明",
       "pos": [
         1825,
         668
@@ -730,10 +730,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**256 × 144 · 12.5 帧/秒 · 每段 2 秒**\n\n同一组使用相同种子和提示词，依次比较 8、16、25 步。\n\n按组填写「输出编号」\n\n- 1, 2, 3　长棍横扫\n- 4, 5, 6　拳击击靶\n- 7, 8, 9　翻墙\n\n留空会运行全部九段。先试第一组，选好步数再提高分辨率。"
+        "**256 × 144 · 12.5 帧/秒 · 每段 2 秒**\n\n1　长棍横扫\n2　拳击击靶\n3　翻墙\n\n默认各生成一段，保留原生投影。调整分镜数量时，请同步修改步数列表和输出编号。"
       ],
       "widgets_values_named": {
-        "text": "**256 × 144 · 12.5 帧/秒 · 每段 2 秒**\n\n同一组使用相同种子和提示词，依次比较 8、16、25 步。\n\n按组填写「输出编号」\n\n- 1, 2, 3　长棍横扫\n- 4, 5, 6　拳击击靶\n- 7, 8, 9　翻墙\n\n留空会运行全部九段。先试第一组，选好步数再提高分辨率。"
+        "text": "**256 × 144 · 12.5 帧/秒 · 每段 2 秒**\n\n1　长棍横扫\n2　拳击击靶\n3　翻墙\n\n默认各生成一段，保留原生投影。调整分镜数量时，请同步修改步数列表和输出编号。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -856,20 +856,20 @@
   "groups": [
     {
       "id": 1,
-      "title": "01   动作步数对照",
+      "title": "01   均衡版 · 2.25bpw",
       "bounding": [
         0,
         0,
         420,
         1140
       ],
-      "color": "#7767a3",
+      "color": "#345f9d",
       "font_size": 23,
       "flags": {}
     },
     {
       "id": 2,
-      "title": "02   编辑分镜",
+      "title": "02   编辑三段动作",
       "bounding": [
         450,
         0,
@@ -882,7 +882,7 @@
     },
     {
       "id": 3,
-      "title": "03   选择对照组",
+      "title": "03   选择输出分镜",
       "bounding": [
         900,
         0,

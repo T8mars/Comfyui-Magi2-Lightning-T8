@@ -75,9 +75,12 @@ class WorkflowTests(unittest.TestCase):
 
     def test_only_recommended_canvases_are_installed(self):
         paths = list(recommended.canvases())
-        self.assertEqual(len(paths), 8)
-        self.assertEqual(len({UUID(g["id"]) for _, g in paths}), 8)
-        for number, (p, graph) in zip((82, 83, 86, 91, 97, 98, 102, 103), paths):
+        numbers = (82, 83, 86, 91, 97, 98, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113)
+        self.assertEqual(len(paths), len(numbers))
+        self.assertEqual(len({UUID(g["id"]) for _, g in paths}), len(numbers))
+        self.assertEqual(len({recommended.as_prompt(g)["7"]["inputs"]["filename_prefix"]
+                              for _, g in paths}), len(numbers))
+        for number, (p, graph) in zip(numbers, paths):
             with self.subTest(number=number):
                 self.assertTrue(p.name.startswith(f"{number}_"))
                 self.assertEqual(p.parent, WORKFLOWS)
@@ -85,9 +88,24 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(api["1"]["inputs"]["io_profile"], "auto_nvme")
                 self.assertTrue(api["1"]["inputs"]["prefetch"])
                 self.assertEqual(api["27"]["inputs"]["expert_policy"], "full")
-                self.assertEqual(api["2"]["inputs"]["model"], "MAGI-2-FITQ/1.35bpw")
+                if number < 104:
+                    tier, model = "低显存极速版", "MAGI-2-FITQ/1.35bpw"
+                    self.assertEqual(api["1"]["inputs"]["vram_cache_gb"], 0)
+                elif number < 112:
+                    tier, model = "均衡版", "MAGI-2-FITQ/2.25bpw"
+                else:
+                    tier, model = "质量版", "MAGI-2-INT4-ConvRot"
+                self.assertIn(tier, p.name)
+                self.assertIn(tier, graph["groups"][0]["title"])
+                self.assertEqual(api["2"]["inputs"]["model"], model)
                 self.assertEqual(api["27"]["inputs"]["ram_policy"] == "fitq_auto",
-                                 number in (97, 98, 102, 103))
+                                 number in (97, 98, 102, 103, 108, 109, 110, 111))
+                self.assertEqual(api["6"]["inputs"]["fps"], ["5", 4])
+                if number != 103:
+                    for op in api.values():
+                        if "LoRA" in op["class_type"]:
+                            self.assertIn(number, (86, 106))
+                            self.assertEqual(op["inputs"]["strength"], 0)
                 for n in graph["nodes"]:
                     self.assertRegex(n["title"], r"[一-龥]")
                     for port in n["inputs"] + n["outputs"]:
@@ -109,7 +127,24 @@ class WorkflowTests(unittest.TestCase):
                     self.assertEqual(api["1"]["inputs"]["ram_cache_gb"], -1)
                     self.assertEqual(api["1"]["inputs"]["attention"], "sage_fine")
                     self.assertEqual(api["42"]["inputs"]["experts"], "int8")
-                elif number == 86:
+                elif number == 110:
+                    args = api["4"]["inputs"]
+                    self.assertEqual(args["layout"], "per_shot")
+                    self.assertEqual(args["step_counts"], "8, 8, 8")
+                    self.assertEqual(args["selected_outputs"], "1, 2, 3")
+                    self.assertEqual(len(api["3"]["inputs"]["prompts"].splitlines()), 3)
+                elif number in (112, 113):
+                    self.assertEqual(api["2"]["inputs"]["swap"], ["27", 0])
+                    self.assertEqual(api["4"]["inputs"]["model"], ["2", 0])
+                    self.assertEqual(api["4"]["inputs"]["steps"], 10 if number == 112 else 16)
+                    self.assertEqual(api["4"]["inputs"]["acceleration"], "full")
+                    self.assertEqual(api["1"]["inputs"]["int4_kernel"], "aligned")
+                    self.assertEqual(api["1"]["inputs"]["attention"], "sage_fine")
+                    self.assertEqual(api["27"]["inputs"]["ram_policy"], "standard")
+                    self.assertIn("倒茶" if number == 112 else "横踢", api["3"]["inputs"]["text"])
+                    self.assertFalse(any("FITQ" in n["class_type"] or "LoRA" in n["class_type"]
+                                         for n in api.values()))
+                elif number in (86, 106):
                     self.assertEqual(api["45"]["inputs"]["steps"], 8)
                     self.assertEqual(api["22"]["inputs"]["strength"], 0)
                     for uid in ("8", "9"):
@@ -117,7 +152,23 @@ class WorkflowTests(unittest.TestCase):
                 else:
                     self.assertEqual(api["4"]["inputs"]["steps"], 8)
                     self.assertEqual(api["4"]["inputs"]["seconds"],
-                                     3 if number == 91 else 10 if number in (83, 98) else 5)
+                                     3 if number in (91, 107) else 10 if number in (83, 98, 105, 109) else 5)
+
+    def test_balanced_templates_pair_with_their_original_scenes(self):
+        for base, number in zip((82, 83, 86, 91, 97, 98, 102, 103), range(104, 112)):
+            with self.subTest(number=number):
+                original = recommended.example(base)
+                graph = recommended.example(number)
+                self.assertEqual(original["3"], graph["3"])
+                for key in ("width", "height", "seconds", "fps"):
+                    self.assertEqual(original["4"]["inputs"][key], graph["4"]["inputs"][key])
+                if number == 110:
+                    continue  # Multi-shot sampling uses native projections and its own step list.
+                precision = graph["47" if number == 106 else "42"]["inputs"]
+                self.assertEqual((precision["dense"], precision["experts"], precision["window"]),
+                                 ("int8", "int8", "middle"))
+                if number != 106:
+                    self.assertEqual(graph["4"]["inputs"]["acceleration"], "full")
 
     def test_layout_and_links(self):
         for mode, graph, api in all_pairs():

@@ -35,7 +35,7 @@ Staged reads include alignment. SSD reads include the core and unrelated drive a
 
 ## FP8 and INT8 projections
 
-A separate test used a 16 GiB host cache and automatic GPU cache, with no allocator cap. A three-second request produced 78 frames at 25 fps (3.12 s), 32,070 tokens. Sage ran at the endpoints and SOL on the six inner steps, with full routing, seed 42 and no LoRA. Only projection settings and the output prefix changed.
+Workflow 91 now disables GPU weight caching. This earlier test used a 16 GiB host cache and automatic GPU cache, with no allocator cap. A three-second request produced 78 frames at 25 fps (3.12 s), 32,070 tokens. Sage ran at the endpoints and SOL on the six inner steps, with full routing, seed 42 and no LoRA. Only projection settings and the output prefix changed.
 
 | 工作流 / Workflow | 8 steps (s) | Total (s) | VRAM (GiB) | SSIM Y vs 76 | Video + audio |
 |---|---:|---:|---:|---:|---|

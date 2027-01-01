@@ -10,7 +10,7 @@ Generate video with synchronized audio in ComfyUI from text, images, video and s
 
 Keep the original filename and save it in `ComfyUI/models/loras/`. [Setup and checksums](docs/dmd2.md)
 
-**For dialogue**, start with [workflow 97](docs/media/workflows/97.png). It uses FITQ 1.35bpw, INT8 and Sage Fine for eight full steps without an acceleration LoRA.
+**For five seconds of dialogue**, start with [97 · Low VRAM & speed](docs/media/workflows/97.png), [108 · Balanced](docs/media/workflows/108.png) for 2.25bpw or [112 · Quality](docs/media/workflows/112.png) for INT4. All three work without an acceleration LoRA.
 
 [Speed and quality](#speed-and-quality) · [End-to-end results](#6-end-to-end-benchmarks) · [Workflows](#7-recommended-workflows) · [Installation and weights](#installation-and-weights)
 
@@ -118,30 +118,35 @@ Totals include encoding, sampling, decoding and saving. Both processed the same 
 
 ### 7. Recommended workflows
 
-- **Dialogue** on 64 GB of RAM works well with 97. Use 82 with 32 GB or other applications open. For ten seconds, pick 83 for speed or 98 for fewer reads.
-- **Fast action** is easier to compare with 102 at 256×144. Try 8, 16 and 25 steps, then use the lowest count that keeps the motion clear. We recommend staying at or below 25 steps. Try 103 for six-step acceleration.
-- **For fine detail**, compare FITQ 2.25bpw, BF16 projections and Sage Fine. Pick 86 for two references or a custom LoRA, and 91 for previews.
+- **Low VRAM & speed · FITQ 1.35bpw** keeps the eight original IDs and disables GPU weight caching. Choose 97 for dialogue or 82 on 32 GB RAM. For ten seconds, try 83 for speed or 98 for fewer disk reads.
+- **Balanced · FITQ 2.25bpw** runs eight full steps in all eight workflows. Projections use BF16 at both ends and try INT8 in steps 2–7. Workflow 110 keeps native projections for its three shots. No acceleration LoRA is required.
+- **Quality · INT4 ConvRot** uses 10 steps for dialogue (112) and 16 for fast action (113). Both use full expert routing, Sage Fine and the `aligned` kernel. Neither graph contains a LoRA loader. Canvas import and settings were checked. These two presets have not yet been rendered with the full INT4 weights.
 
-All eight templates use FITQ 1.35bpw and retain their original filenames. Node titles, hardware guidance and instructions on the canvas are in Chinese.
+Choose the column for your installed checkpoint. The Chinese filenames and first canvas group identify the preset. Import either the JSON or the original PNG.
 
 [Linux and container setup](docs/linux.md) · [Revised DMD2 v3 and experimental v4](docs/dmd2.md) · [Importable workflow gallery](docs/workflow-images.md)
 
 [![Workflow 97 in ComfyUI](docs/media/workflows/97.png)](docs/media/workflows/97.png)
 
-| Workflow | Suggested RAM · VRAM | Download |
-|---|---|---|
-| **97**　5 s · Adaptive cache | 64 GB · 12 GB | [JSON](example_workflows/97_T8_FITQ_1.35_自动专家缓存_INT8_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/97.png) |
-| **82**　5 s · Lower RAM | 32 GB · 12 GB | [JSON](example_workflows/82_T8_FITQ_1.35_INT8_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) |
-| **83**　10 s · Lower RAM | 32 GB · 16 GB | [JSON](example_workflows/83_T8_FITQ_1.35_INT8_480P_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/83.png) |
-| **98**　10 s · Fewer reads | 64 GB · 16 GB | [JSON](example_workflows/98_T8_FITQ_1.35_自动专家缓存_INT8_480P_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/98.png) |
-| **86**　Two images · KSampler · Optional LoRA | 32 GB · 16 GB | [JSON](example_workflows/86_T8_FITQ_1.35_INT8_首尾BF16_KSampler_双图_LoRA_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/86.png) |
-| **91**　3 s preview · Sage + SOL | 64 GB · 24 GB | [JSON](example_workflows/91_T8_FITQ_1.35_INT8_Sage_SOL_480P_3秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/91.png) |
-| **102**　Action test · 256×144 · 8/16/25 steps | 32 GB · 16 GB | [JSON](example_workflows/102_T8_FITQ_1.35_动作_同镜8-16-25步_256x144_自动缓存.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/102.png) |
-| **103**　DMD2 v4 · Fast sparring · 6 steps · 5 s | 64 GB · 16 GB | [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) |
+| Task | 1.35bpw · Low VRAM & speed | 2.25bpw · Balanced, 8 steps | 1.35 RAM / VRAM (GB) |
+|---|---|---|---|
+| 5 s dialogue · Adaptive cache | **97** [JSON](example_workflows/97_低显存极速版_FITQ_1.35bpw_文戏_自动缓存_8步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/97.png) | **108** [JSON](example_workflows/108_均衡版_FITQ_2.25bpw_文戏_自动缓存_8步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/108.png) | 64 / 12 |
+| 5 s dialogue · Lower RAM | **82** [JSON](example_workflows/82_低显存极速版_FITQ_1.35bpw_文戏_省内存_8步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/82.png) | **104** [JSON](example_workflows/104_均衡版_FITQ_2.25bpw_文戏_省内存_8步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/104.png) | 32 / 12 |
+| 10 s shot · Lower RAM | **83** [JSON](example_workflows/83_低显存极速版_FITQ_1.35bpw_长镜头_省内存_8步_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/83.png) | **105** [JSON](example_workflows/105_均衡版_FITQ_2.25bpw_长镜头_省内存_8步_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/105.png) | 32 / 16 |
+| 10 s shot · Adaptive cache | **98** [JSON](example_workflows/98_低显存极速版_FITQ_1.35bpw_长镜头_自动缓存_8步_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/98.png) | **109** [JSON](example_workflows/109_均衡版_FITQ_2.25bpw_长镜头_自动缓存_8步_10秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/109.png) | 64 / 16 |
+| 2 s two-image · KSampler · Optional LoRA | **86** [JSON](example_workflows/86_低显存极速版_FITQ_1.35bpw_双图_KSampler_可选LoRA_8步_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/86.png) | **106** [JSON](example_workflows/106_均衡版_FITQ_2.25bpw_双图_KSampler_可选LoRA_8步_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/106.png) | 32 / 16 |
+| 3 s preview · Sage + SOL | **91** [JSON](example_workflows/91_低显存极速版_FITQ_1.35bpw_快速预览_Sage_SOL_8步_3秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/91.png) | **107** [JSON](example_workflows/107_均衡版_FITQ_2.25bpw_快速预览_Sage_SOL_8步_3秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/107.png) | 64 / 24 |
+| Action tests · 2 s each | **102** [JSON](example_workflows/102_低显存极速版_FITQ_1.35bpw_动作对照_8-16-25步_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/102.png) | **110** [JSON](example_workflows/110_均衡版_FITQ_2.25bpw_动作分镜_8步_2秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/110.png) | 32 / 16 |
+| 5 s sparring | **103** [JSON](example_workflows/103_低显存极速版_FITQ_1.35bpw_高速对打_DMD2_v4_6步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) | **111** [JSON](example_workflows/111_均衡版_FITQ_2.25bpw_高速对打_8步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/111.png) | 64 / 16 |
 
-Restart ComfyUI and open a template or drag the original JSON or PNG onto the canvas. Keep prefetch enabled and select `auto_nvme`. Hardware figures are starting points. The 12 GB profile used an allocator cap on a 24 GB GPU. Only capacity planning was checked for 128 GB RAM. All end-to-end tests ran on Windows except the separate Linux result.
+| INT4 ConvRot · Quality | Steps | Resolution and duration | Download |
+|---|---:|---|---|
+| Dialogue | 10 | 848×480 · 5 s | **112** [JSON](example_workflows/112_质量版_INT4_文戏_10步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/112.png) |
+| Fast action | 16 | 848×480 · 5 s | **113** [JSON](example_workflows/113_质量版_INT4_武戏_16步_5秒.json) · [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/113.png) |
 
-For **86**, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) to `ComfyUI/input/` or choose your own images. LoRA strength starts at zero. **102** produces three low-resolution clips by default. **103** uses six steps and the remaining six templates use eight full steps.
+Hardware suggestions apply to 1.35 only. The 12 GB profile used an allocator cap on a 24 GB GPU. Only capacity planning was checked for 128 GB RAM. Workflow 91 now disables GPU weight caching. Its earlier benchmark used automatic caching. Keep prefetch and `auto_nvme` enabled.
+
+**86 / 106** accept your own two images or `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/) in `ComfyUI/input/`. LoRA starts disabled. **102** compares 8, 16 and 25 steps for the same action. **110** runs three actions at eight steps each. **103** uses six steps with DMD2 v4. **111** runs the same prompt in eight steps without DMD2. All other FITQ templates use eight steps.
 
 #### Native 16 fps and optional interpolation
 
@@ -150,9 +155,9 @@ For **86**, copy `aviator.jpg` and `fox.jpg` from [sample_inputs](sample_inputs/
 
 #### Six-step workflow and LoRA downloads
 
-**103 · Fast sparring**　[Download the workflow PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [JSON](example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json) · [Download v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
+**103 · Fast sparring**　[Download the workflow PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png) · [JSON](example_workflows/103_低显存极速版_FITQ_1.35bpw_高速对打_DMD2_v4_6步_5秒.json) · [Download v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
 
-For workflow 103, download **v4 only**. Refresh the model list and open 103. It uses strength 1.0 and six steps for five seconds at 848×480 and 20 fps. The other seven workflows run without DMD2.
+For workflow 103, download **v4 only**. Refresh the model list and open 103. It uses strength 1.0 and six steps for five seconds at 848×480 and 20 fps. The other 17 workflows run without DMD2.
 
 [Revised v3 g0042 · 113.3 MB](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v3_4-6step_WIP_g0042.safetensors) is optional. Select it in the LoRA loader to replace v4. Use one DMD2 adapter at a time.
 
@@ -174,7 +179,7 @@ python tools/download_int4.py --components-only --models-dir ../../models/magi2
 python tools/download_fitq.py --bpw 1.35 --models-dir ../../models/magi2
 ```
 
-Place the `2.25bpw` or `1.35bpw` directory under `ComfyUI/models/magi2/MAGI-2-FITQ/`. The streaming loader expects layer shards. Single-file checkpoints require a different layout. Existing [INT4 ConvRot](https://huggingface.co/mesmertech/MAGI-2-INT4-ConvRot) users can start with workflows 68 / 69.
+Place the `2.25bpw` or `1.35bpw` directory under `ComfyUI/models/magi2/MAGI-2-FITQ/`. The streaming loader expects layer shards. Single-file checkpoints require a different layout. Existing [INT4 ConvRot](https://huggingface.co/mesmertech/MAGI-2-INT4-ConvRot) users can start with workflows 112 / 113. To install the full INT4 model, run `python tools/download_int4.py --models-dir ../../models/magi2`.
 
 Enable only one copy of the T8 MAGI-2 nodes to prevent duplicate IDs.
 

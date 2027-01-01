@@ -1,5 +1,5 @@
 {
-  "id": "9b362e1f-8be6-54f3-a92e-5989b80f1290",
+  "id": "4d40fc36-4689-530a-b0b6-83eded1f0e80",
   "revision": 0,
   "last_node_id": 47,
   "last_link_id": 33,
@@ -251,7 +251,7 @@
     {
       "id": 12,
       "type": "MarkdownNote",
-      "title": "先上传两张图片",
+      "title": "双图参考 · 2.25bpw",
       "pos": [
         380,
         610
@@ -269,10 +269,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**建议内存 32 GB 起，显存 16 GB 以上。**\n\n左边依次上传人物和动物。示例图在插件的 sample_inputs 文件夹中。\n\n提示词用 @图1、@图2 引用两张图。想交换顺序，可填写 i2,i1。"
+        "上传人物与动物各一张。示例图在插件的 sample_inputs 目录。\n\n保留 @图1 和 @图2。需要交换顺序时填写 i2,i1。"
       ],
       "widgets_values_named": {
-        "text": "**建议内存 32 GB 起，显存 16 GB 以上。**\n\n左边依次上传人物和动物。示例图在插件的 sample_inputs 文件夹中。\n\n提示词用 @图1、@图2 引用两张图。想交换顺序，可填写 i2,i1。"
+        "text": "上传人物与动物各一张。示例图在插件的 sample_inputs 目录。\n\n保留 @图1 和 @图2。需要交换顺序时填写 i2,i1。"
       },
       "color": "#274059",
       "bgcolor": "#192a3b"
@@ -573,7 +573,7 @@
     {
       "id": 47,
       "type": "T8MAGI2FITQPrecision",
-      "title": "混合精度 · 首尾保留原精度",
+      "title": "投影精度 · 首尾 BF16 · 中间 INT8",
       "pos": [
         1265,
         690
@@ -684,7 +684,7 @@
     {
       "id": 2,
       "type": "T8MAGI2NativeLoader",
-      "title": "加载模型与文本编码器",
+      "title": "均衡版 · 2.25bpw · 加载模型",
       "pos": [
         1265,
         910
@@ -751,12 +751,12 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "MAGI-2-FITQ/1.35bpw",
+        "MAGI-2-FITQ/2.25bpw",
         "Qwen3.5-27B-Q4_K_M.gguf",
         false
       ],
       "widgets_values_named": {
-        "model": "MAGI-2-FITQ/1.35bpw",
+        "model": "MAGI-2-FITQ/2.25bpw",
         "text_encoder": "Qwen3.5-27B-Q4_K_M.gguf",
         "keep_cache": false
       },
@@ -1543,13 +1543,13 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "video/T8/FITQ_precision/86_int8_middle",
+        "video/MAGI2-T8/fitq225_106",
         "mp4",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/T8/FITQ_precision/86_int8_middle",
+        "filename_prefix": "video/MAGI2-T8/fitq225_106",
         "format": "mp4",
         "format.codec": "auto",
         "codec": "auto"
@@ -1856,14 +1856,14 @@
   "groups": [
     {
       "id": 1,
-      "title": "01   导入参考素材",
+      "title": "01   均衡版 · 2.25bpw",
       "bounding": [
         0,
         0,
         730,
         1360
       ],
-      "color": "#43698c",
+      "color": "#345f9d",
       "font_size": 23,
       "flags": {}
     },

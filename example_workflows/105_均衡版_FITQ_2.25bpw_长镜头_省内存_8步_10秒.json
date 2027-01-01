@@ -1,13 +1,13 @@
 {
-  "id": "4fab5ad1-3c8b-52e2-8ff5-efb0213d73a3",
+  "id": "44389b26-3d2a-5980-92b1-b5a2b663bc4d",
   "revision": 0,
   "last_node_id": 42,
-  "last_link_id": 18,
+  "last_link_id": 16,
   "nodes": [
     {
       "id": 1,
       "type": "T8MAGI2BlockSwap",
-      "title": "内存 64 GB 起 · 自动分配",
+      "title": "省内存 · 权重缓存 4 GiB",
       "pos": [
         25,
         100
@@ -40,7 +40,7 @@
         0,
         true,
         true,
-        -1,
+        4,
         0,
         "auto",
         "sage_fine",
@@ -51,7 +51,7 @@
         "token_chunk": 0,
         "prefetch": true,
         "fast_grouped_mm": true,
-        "ram_cache_gb": -1,
+        "ram_cache_gb": 4,
         "vram_cache_gb": 0,
         "int4_kernel": "auto",
         "attention": "sage_fine",
@@ -63,7 +63,7 @@
     {
       "id": 27,
       "type": "T8MAGI2ExpertPolicy",
-      "title": "自动常驻 · 保留全部路由",
+      "title": "读取全部选中专家",
       "pos": [
         25,
         455
@@ -101,13 +101,13 @@
       "widgets_values": [
         "full",
         "wide256",
-        "fitq_auto",
+        "fitq_stream",
         "per_clip"
       ],
       "widgets_values_named": {
         "expert_policy": "full",
         "io_window": "wide256",
-        "ram_policy": "fitq_auto",
+        "ram_policy": "fitq_stream",
         "projection_policy": "per_clip"
       },
       "color": "#473967",
@@ -116,7 +116,7 @@
     {
       "id": 42,
       "type": "T8MAGI2FITQPrecision",
-      "title": "稠密层与专家投影 · INT8",
+      "title": "投影精度 · 首尾 BF16 · 中间 INT8",
       "pos": [
         25,
         690
@@ -155,13 +155,13 @@
         "int8",
         "int8",
         "auto",
-        "all"
+        "middle"
       ],
       "widgets_values_named": {
         "dense": "int8",
         "experts": "int8",
         "qk_rope": "auto",
-        "window": "all"
+        "window": "middle"
       },
       "color": "#164c43",
       "bgcolor": "#15332f"
@@ -169,7 +169,7 @@
     {
       "id": 2,
       "type": "T8MAGI2NativeLoader",
-      "title": "加载模型与文本编码器",
+      "title": "均衡版 · 2.25bpw · 加载模型",
       "pos": [
         25,
         910
@@ -236,12 +236,12 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "MAGI-2-FITQ/1.35bpw",
+        "MAGI-2-FITQ/2.25bpw",
         "Qwen3.5-27B-Q4_K_M.gguf",
         false
       ],
       "widgets_values_named": {
-        "model": "MAGI-2-FITQ/1.35bpw",
+        "model": "MAGI-2-FITQ/2.25bpw",
         "text_encoder": "Qwen3.5-27B-Q4_K_M.gguf",
         "keep_cache": false
       },
@@ -249,179 +249,19 @@
       "bgcolor": "#2b2542"
     },
     {
-      "id": 41,
-      "type": "MarkdownNote",
-      "title": "推荐配置与内存说明",
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "title": "在这里修改提示词",
       "pos": [
-        25,
-        1162
+        475,
+        100
       ],
       "size": [
         370,
-        166
+        215
       ],
       "flags": {},
       "order": 4,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "properties": {
-        "t8_workflow_zh": 1
-      },
-      "widgets_values": [
-        "**建议内存 64 GB、显存 16 GB 起。**\n\n预取开启，主机缓存 -1，系统自动分配。Linux 和 Windows 均使用 auto_nvme。"
-      ],
-      "widgets_values_named": {
-        "text": "**建议内存 64 GB、显存 16 GB 起。**\n\n预取开启，主机缓存 -1，系统自动分配。Linux 和 Windows 均使用 auto_nvme。"
-      },
-      "color": "#23534f",
-      "bgcolor": "#173437"
-    },
-    {
-      "id": 22,
-      "type": "T8MAGI2NativeLoRA",
-      "title": "加载 v4 · g0120 · 强度 1.0",
-      "pos": [
-        475,
-        100
-      ],
-      "size": [
-        470,
-        209
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "model",
-          "type": "MODEL",
-          "link": 4,
-          "label": "模型"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "model",
-          "type": "MODEL",
-          "slot_index": 0,
-          "links": [
-            17
-          ],
-          "label": "模型"
-        },
-        {
-          "name": "report",
-          "type": "STRING",
-          "slot_index": 1,
-          "links": [
-            18
-          ],
-          "label": "运行报告"
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "T8MAGI2NativeLoRA",
-        "t8_workflow_zh": 1
-      },
-      "widgets_values": [
-        "magi2_dmd2_v4_4-6step_WIP_g0120.safetensors",
-        1.0,
-        true
-      ],
-      "widgets_values_named": {
-        "lora_name": "magi2_dmd2_v4_4-6step_WIP_g0120.safetensors",
-        "strength": 1.0,
-        "strict": true
-      },
-      "color": "#473967",
-      "bgcolor": "#2b2542"
-    },
-    {
-      "id": 23,
-      "type": "PreviewAny",
-      "title": "核对 LoRA 匹配结果",
-      "pos": [
-        475,
-        389
-      ],
-      "size": [
-        470,
-        346
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "*",
-          "link": 18,
-          "label": "输入内容"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "slot_index": 0,
-          "links": null,
-          "label": "文本"
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PreviewAny",
-        "cnr_id": "comfy-core",
-        "t8_workflow_zh": 1
-      },
-      "widgets_values": [],
-      "widgets_values_named": {},
-      "color": "#473967",
-      "bgcolor": "#2b2542"
-    },
-    {
-      "id": 24,
-      "type": "MarkdownNote",
-      "title": "运行前 · 放好加速 LoRA",
-      "pos": [
-        475,
-        816
-      ],
-      "size": [
-        470,
-        454
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "properties": {
-        "t8_workflow_zh": 1
-      },
-      "widgets_values": [
-        "**这份工作流已开启 DMD2 v4。**\n\n[下载 v4 g0120 原始权重](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)\n\n文件放在 `ComfyUI/models/loras/`。保留原名，刷新模型列表后确认上方选择的是 **v4 g0120**。\n\n请使用原文件。无需再接第二个 LoRA 节点。\n\n运行时检查上方报告，**216 项匹配，忽略 0 项**。"
-      ],
-      "widgets_values_named": {
-        "text": "**这份工作流已开启 DMD2 v4。**\n\n[下载 v4 g0120 原始权重](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)\n\n文件放在 `ComfyUI/models/loras/`。保留原名，刷新模型列表后确认上方选择的是 **v4 g0120**。\n\n请使用原文件。无需再接第二个 LoRA 节点。\n\n运行时检查上方报告，**216 项匹配，忽略 0 项**。"
-      },
-      "color": "#23534f",
-      "bgcolor": "#173437"
-    },
-    {
-      "id": 3,
-      "type": "CLIPTextEncode",
-      "title": "高速对打 · 在这里换提示词",
-      "pos": [
-        1025,
-        100
-      ],
-      "size": [
-        370,
-        352
-      ],
-      "flags": {},
-      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -448,10 +288,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "写实动作电影，明亮空旷的武术训练馆，浅灰色墙面，木地板。一个连续的高速实战对练镜头。侧面固定广角全身双人景，始终能看清双方的头和脚。左侧红色短袖黑长裤的成年男拳手猛地冲向右侧穿深蓝运动服的成年男拳手，左右直拳快速连击，蓝衣拳手连续侧闪，格挡反击。红衣拳手紧接着迅速转身腾空横踢，蓝衣拳手低头躲开，立即向前还击，双方交错落地迅速拉开距离摆出防守姿势。两人全程激烈交手，动作迅猛干脆，衣摆随动作甩动，真实速度，一镜到底。同期声是密集的拳脚破风声、清脆的格挡声和鞋底摩擦声。没有慢镜头，没有字幕，没有音乐。"
+        "电影写实质感，春日午后，阳光穿过竹叶洒在一座安静的中式庭院里。连续镜头，中近景，一位三十岁左右的中国女子穿着浅青色亚麻衬衫，黑发挽在脑后。她坐在木桌旁，右手提起一只小巧的深棕色陶壶，往白瓷茶杯里缓缓倒茶，热气轻轻飘起。她抬眼看向镜头，微笑着用自然温柔的普通话说：“来，喝杯茶吧。”镜头平稳地缓慢推近，微风吹动几缕头发和背景的竹叶。声音是轻柔的流水声、清晰的说话声和远处的鸟鸣。画面干净，没有字幕，没有背景音乐。"
       ],
       "widgets_values_named": {
-        "text": "写实动作电影，明亮空旷的武术训练馆，浅灰色墙面，木地板。一个连续的高速实战对练镜头。侧面固定广角全身双人景，始终能看清双方的头和脚。左侧红色短袖黑长裤的成年男拳手猛地冲向右侧穿深蓝运动服的成年男拳手，左右直拳快速连击，蓝衣拳手连续侧闪，格挡反击。红衣拳手紧接着迅速转身腾空横踢，蓝衣拳手低头躲开，立即向前还击，双方交错落地迅速拉开距离摆出防守姿势。两人全程激烈交手，动作迅猛干脆，衣摆随动作甩动，真实速度，一镜到底。同期声是密集的拳脚破风声、清脆的格挡声和鞋底摩擦声。没有慢镜头，没有字幕，没有音乐。"
+        "text": "电影写实质感，春日午后，阳光穿过竹叶洒在一座安静的中式庭院里。连续镜头，中近景，一位三十岁左右的中国女子穿着浅青色亚麻衬衫，黑发挽在脑后。她坐在木桌旁，右手提起一只小巧的深棕色陶壶，往白瓷茶杯里缓缓倒茶，热气轻轻飘起。她抬眼看向镜头，微笑着用自然温柔的普通话说：“来，喝杯茶吧。”镜头平稳地缓慢推近，微风吹动几缕头发和背景的竹叶。声音是轻柔的流水声、清晰的说话声和远处的鸟鸣。画面干净，没有字幕，没有背景音乐。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -459,23 +299,23 @@
     {
       "id": 4,
       "type": "T8MAGI2NativeSampler",
-      "title": "全程 6 步 · 5 秒 · 480P",
+      "title": "采样 10 秒 · 8 步",
       "pos": [
-        1025,
-        522
+        475,
+        380
       ],
       "size": [
         370,
         395
       ],
       "flags": {},
-      "order": 9,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 17,
+          "link": 4,
           "label": "模型"
         },
         {
@@ -526,9 +366,9 @@
       "widgets_values": [
         848,
         480,
-        5.0,
+        10.0,
         20.0,
-        6,
+        8,
         42,
         "fixed",
         "full"
@@ -536,9 +376,9 @@
       "widgets_values_named": {
         "width": 848,
         "height": 480,
-        "seconds": 5.0,
+        "seconds": 10.0,
         "fps": 20.0,
-        "steps": 6,
+        "steps": 8,
         "seed": 42,
         "control_after_generate": "fixed",
         "acceleration": "full"
@@ -547,19 +387,48 @@
       "bgcolor": "#3b2b1d"
     },
     {
+      "id": 41,
+      "type": "MarkdownNote",
+      "title": "加载 2.25bpw 分片",
+      "pos": [
+        25,
+        1162
+      ],
+      "size": [
+        370,
+        166
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "**选择 MAGI-2-FITQ/2.25bpw。**\n\n权重缓存上限 4 GiB。内存充足时可改用 108 或 109 号。"
+      ],
+      "widgets_values_named": {
+        "text": "**选择 MAGI-2-FITQ/2.25bpw。**\n\n权重缓存上限 4 GiB。内存充足时可改用 108 或 109 号。"
+      },
+      "color": "#23534f",
+      "bgcolor": "#173437"
+    },
+    {
       "id": 20,
       "type": "PreviewAny",
       "title": "查看耗时与缓存命中量",
       "pos": [
-        1025,
-        988
+        475,
+        840
       ],
       "size": [
         370,
-        298
+        242
       ],
       "flags": {},
-      "order": 10,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -593,7 +462,7 @@
       "type": "T8MAGI2NativeVAELoader",
       "title": "分离画面与声音",
       "pos": [
-        1475,
+        925,
         100
       ],
       "size": [
@@ -601,7 +470,7 @@
         222
       ],
       "flags": {},
-      "order": 11,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -680,7 +549,7 @@
       "type": "VAEDecode",
       "title": "解码视频画面",
       "pos": [
-        1475,
+        925,
         400
       ],
       "size": [
@@ -688,7 +557,7 @@
         92
       ],
       "flags": {},
-      "order": 12,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -730,7 +599,7 @@
       "type": "VAEDecodeAudio",
       "title": "解码立体声",
       "pos": [
-        1475,
+        925,
         573
       ],
       "size": [
@@ -738,7 +607,7 @@
         92
       ],
       "flags": {},
-      "order": 13,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -780,7 +649,7 @@
       "type": "CreateVideo",
       "title": "合成音视频",
       "pos": [
-        1475,
+        925,
         750
       ],
       "size": [
@@ -788,7 +657,7 @@
         250
       ],
       "flags": {},
-      "order": 14,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -852,7 +721,7 @@
       "type": "SaveVideo",
       "title": "保存视频至输出目录",
       "pos": [
-        1925,
+        1375,
         100
       ],
       "size": [
@@ -860,7 +729,7 @@
         485
       ],
       "flags": {},
-      "order": 15,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -885,13 +754,13 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "video/T8_FITQ_135_DMD2_v4_103",
+        "video/MAGI2-T8/fitq225_105",
         "mp4",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/T8_FITQ_135_DMD2_v4_103",
+        "filename_prefix": "video/MAGI2-T8/fitq225_105",
         "format": "mp4",
         "format.codec": "auto",
         "codec": "auto"
@@ -902,17 +771,17 @@
     {
       "id": 21,
       "type": "MarkdownNote",
-      "title": "实测设置与动作提示",
+      "title": "长镜头 · 8 步均衡版",
       "pos": [
-        1925,
+        1375,
         668
       ],
       "size": [
         370,
-        464
+        358
       ],
       "flags": {},
-      "order": 16,
+      "order": 13,
       "mode": 0,
       "inputs": [],
       "outputs": [],
@@ -920,10 +789,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**848 × 480 · 20 帧/秒 · 100 帧**\n\n保留 6 步、强度 1.0 和完整采样。种子 42 固定，便于修改提示词后对照。\n\n侧面全身镜头，红蓝两人快速交手。重点观察出拳、空中转体和落地时的四肢连续性。\n\n想比较无 LoRA 的常规出片，可另用 97 号。"
+        "**848 × 480 · 20 帧/秒 · 200 帧**\n\n完整采样 8 步。首尾保留 BF16 投影，中间 6 步尝试 INT8。保持 Sage Fine 和全部专家路由。\n\n修改提示词和种子即可。需要原生 16 帧/秒时，在采样器里填 16，保持合成节点的帧率连线。"
       ],
       "widgets_values_named": {
-        "text": "**848 × 480 · 20 帧/秒 · 100 帧**\n\n保留 6 步、强度 1.0 和完整采样。种子 42 固定，便于修改提示词后对照。\n\n侧面全身镜头，红蓝两人快速交手。重点观察出拳、空中转体和落地时的四肢连续性。\n\n想比较无 LoRA 的常规出片，可另用 97 号。"
+        "text": "**848 × 480 · 20 帧/秒 · 200 帧**\n\n完整采样 8 步。首尾保留 BF16 投影，中间 6 步尝试 INT8。保持 Sage Fine 和全部专家路由。\n\n修改提示词和种子即可。需要原生 16 帧/秒时，在采样器里填 16，保持合成节点的帧率连线。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -958,7 +827,7 @@
       4,
       2,
       0,
-      22,
+      4,
       0,
       "MODEL"
     ],
@@ -1057,56 +926,27 @@
       42,
       0,
       "MAGI2_SWAP"
-    ],
-    [
-      17,
-      22,
-      0,
-      4,
-      0,
-      "MODEL"
-    ],
-    [
-      18,
-      22,
-      1,
-      23,
-      0,
-      "STRING"
     ]
   ],
   "groups": [
     {
       "id": 1,
-      "title": "01   模型与自动缓存",
+      "title": "01   均衡版 · 2.25bpw",
       "bounding": [
         0,
         0,
         420,
         1360
       ],
-      "color": "#7767a3",
-      "font_size": 23,
-      "flags": {}
-    },
-    {
-      "id": 5,
-      "title": "02   加速 LoRA · DMD2 v4",
-      "bounding": [
-        450,
-        0,
-        520,
-        1360
-      ],
-      "color": "#386e80",
+      "color": "#345f9d",
       "font_size": 23,
       "flags": {}
     },
     {
       "id": 2,
-      "title": "03   高速对打 · 6 步",
+      "title": "02   提示词与采样",
       "bounding": [
-        1000,
+        450,
         0,
         420,
         1360
@@ -1117,9 +957,9 @@
     },
     {
       "id": 3,
-      "title": "04   解码画面与声音",
+      "title": "03   解码画面与声音",
       "bounding": [
-        1450,
+        900,
         0,
         420,
         1360
@@ -1130,9 +970,9 @@
     },
     {
       "id": 4,
-      "title": "05   保存结果",
+      "title": "04   保存结果",
       "bounding": [
-        1900,
+        1350,
         0,
         420,
         1360
@@ -1146,10 +986,10 @@
   "version": 0.4,
   "extra": {
     "ds": {
-      "scale": 0.56,
+      "scale": 0.66,
       "offset": [
-        143,
-        116
+        252,
+        142
       ]
     }
   }

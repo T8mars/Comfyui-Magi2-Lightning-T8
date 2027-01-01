@@ -2,9 +2,9 @@
 
 # MAGI-2 DMD2 · 可选加速 LoRA
 
-**[103 号 · DMD2 v4 高速对打工作流 PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png)**　·　[JSON](../example_workflows/103_T8_FITQ_1.35_DMD2_v4_高速对打_6步_480P_5秒.json)　·　[下载配套的 v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
+**[103 号 · DMD2 v4 高速对打工作流 PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png)**　·　[JSON](../example_workflows/103_低显存极速版_FITQ_1.35bpw_高速对打_DMD2_v4_6步_5秒.json)　·　[下载配套的 v4 g0120](https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI/resolve/bfa42368ea1f95ad3432900b1d54d5f15e555e54/loras/magi2_dmd2_v4_4-6step_WIP_g0120.safetensors)
 
-将 `magi2_dmd2_v4_4-6step_WIP_g0120.safetensors` 原文件放入 `ComfyUI/models/loras/`，刷新模型列表后导入 103。加载器已经接好。默认强度 1.0，6 步，848×480，20 帧/秒，5 秒，种子 42。若文件放在子目录，请在第二栏重新选择。运行报告应显示 216 个匹配目标，忽略 0 项。其余七份工作流默认关闭 LoRA。
+将 `magi2_dmd2_v4_4-6step_WIP_g0120.safetensors` 原文件放入 `ComfyUI/models/loras/`，刷新模型列表后导入 103。加载器已经接好。默认强度 1.0，6 步，848×480，20 帧/秒，5 秒，种子 42。若文件放在子目录，请在第二栏重新选择。运行报告应显示 216 个匹配目标，忽略 0 项。只有 103 号默认启用加速 LoRA。
 
 [![103 号 · 完整连线](media/workflows/103.png)](https://raw.githubusercontent.com/T8mars/Comfyui-Magi2-Lightning-T8/main/docs/media/workflows/103.png)
 

@@ -1,13 +1,13 @@
 {
-  "id": "8dc17410-b7e6-50d5-99a7-5cadc81c53d1",
+  "id": "0544f19c-796f-5262-8d2b-ed2fc3eb0358",
   "revision": 0,
-  "last_node_id": 42,
-  "last_link_id": 16,
+  "last_node_id": 41,
+  "last_link_id": 15,
   "nodes": [
     {
       "id": 1,
       "type": "T8MAGI2BlockSwap",
-      "title": "内存 64 GB 起 · 自动分配",
+      "title": "分块计算 · INT4 对齐模式",
       "pos": [
         25,
         100
@@ -42,7 +42,7 @@
         true,
         -1,
         0,
-        "auto",
+        "aligned",
         "sage_fine",
         "auto_nvme"
       ],
@@ -53,7 +53,7 @@
         "fast_grouped_mm": true,
         "ram_cache_gb": -1,
         "vram_cache_gb": 0,
-        "int4_kernel": "auto",
+        "int4_kernel": "aligned",
         "attention": "sage_fine",
         "io_profile": "auto_nvme"
       },
@@ -63,7 +63,7 @@
     {
       "id": 27,
       "type": "T8MAGI2ExpertPolicy",
-      "title": "自动常驻 · 保留全部路由",
+      "title": "完整专家路由 · 常规缓存",
       "pos": [
         25,
         455
@@ -89,7 +89,7 @@
           "type": "MAGI2_SWAP",
           "slot_index": 0,
           "links": [
-            16
+            2
           ],
           "label": "内存设置"
         }
@@ -100,86 +100,33 @@
       },
       "widgets_values": [
         "full",
-        "wide256",
-        "fitq_auto",
+        "auto",
+        "standard",
         "per_clip"
       ],
       "widgets_values_named": {
         "expert_policy": "full",
-        "io_window": "wide256",
-        "ram_policy": "fitq_auto",
+        "io_window": "auto",
+        "ram_policy": "standard",
         "projection_policy": "per_clip"
       },
       "color": "#473967",
       "bgcolor": "#2b2542"
     },
     {
-      "id": 42,
-      "type": "T8MAGI2FITQPrecision",
-      "title": "计算精度 · 全程八位整数",
-      "pos": [
-        25,
-        690
-      ],
-      "size": [
-        370,
-        156
-      ],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "swap",
-          "type": "MAGI2_SWAP",
-          "link": 16,
-          "label": "内存设置"
-        }
-      ],
-      "outputs": [
-        {
-          "name": "swap",
-          "type": "MAGI2_SWAP",
-          "slot_index": 0,
-          "links": [
-            2
-          ],
-          "label": "内存设置"
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "T8MAGI2FITQPrecision",
-        "t8_workflow_zh": 1
-      },
-      "widgets_values": [
-        "int8",
-        "int8",
-        "auto",
-        "all"
-      ],
-      "widgets_values_named": {
-        "dense": "int8",
-        "experts": "int8",
-        "qk_rope": "auto",
-        "window": "all"
-      },
-      "color": "#164c43",
-      "bgcolor": "#15332f"
-    },
-    {
       "id": 2,
       "type": "T8MAGI2NativeLoader",
-      "title": "加载模型与文本编码器",
+      "title": "质量版 · INT4 · 加载模型",
       "pos": [
         25,
-        910
+        695
       ],
       "size": [
         370,
         181
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -236,12 +183,12 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "MAGI-2-FITQ/1.35bpw",
+        "MAGI-2-INT4-ConvRot",
         "Qwen3.5-27B-Q4_K_M.gguf",
         false
       ],
       "widgets_values_named": {
-        "model": "MAGI-2-FITQ/1.35bpw",
+        "model": "MAGI-2-INT4-ConvRot",
         "text_encoder": "Qwen3.5-27B-Q4_K_M.gguf",
         "keep_cache": false
       },
@@ -261,7 +208,7 @@
         215
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -299,7 +246,7 @@
     {
       "id": 4,
       "type": "T8MAGI2NativeSampler",
-      "title": "采样 5 秒 · 8 步",
+      "title": "文戏 · 完整 10 步 · 5 秒",
       "pos": [
         475,
         380
@@ -309,7 +256,7 @@
         395
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -368,7 +315,7 @@
         480,
         5.0,
         20.0,
-        8,
+        10,
         42,
         "fixed",
         "full"
@@ -378,7 +325,7 @@
         "height": 480,
         "seconds": 5.0,
         "fps": 20.0,
-        "steps": 8,
+        "steps": 10,
         "seed": 42,
         "control_after_generate": "fixed",
         "acceleration": "full"
@@ -389,17 +336,17 @@
     {
       "id": 41,
       "type": "MarkdownNote",
-      "title": "推荐配置与内存说明",
+      "title": "主模型 · INT4 ConvRot",
       "pos": [
         25,
-        1162
+        951
       ],
       "size": [
         370,
-        166
+        266
       ],
       "flags": {},
-      "order": 6,
+      "order": 5,
       "mode": 0,
       "inputs": [],
       "outputs": [],
@@ -407,10 +354,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**内存 64 GB 起，显存 12 GB 可先试。**\n\n内存缓存设为 -1，按当前可用内存分配。"
+        "**需要完整的 MAGI-2-INT4-ConvRot。**\n\n请放好 41 个权重分片、索引和音频统计文件。文本编码器和音视频解码器与其他工作流共用。\n\n保留全部路由，显存权重缓存设为 0。"
       ],
       "widgets_values_named": {
-        "text": "**内存 64 GB 起，显存 12 GB 可先试。**\n\n内存缓存设为 -1，按当前可用内存分配。"
+        "text": "**需要完整的 MAGI-2-INT4-ConvRot。**\n\n请放好 41 个权重分片、索引和音频统计文件。文本编码器和音视频解码器与其他工作流共用。\n\n保留全部路由，显存权重缓存设为 0。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -428,7 +375,7 @@
         242
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -470,7 +417,7 @@
         222
       ],
       "flags": {},
-      "order": 8,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -557,7 +504,7 @@
         92
       ],
       "flags": {},
-      "order": 9,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -607,7 +554,7 @@
         92
       ],
       "flags": {},
-      "order": 10,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -657,7 +604,7 @@
         250
       ],
       "flags": {},
-      "order": 11,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -729,7 +676,7 @@
         485
       ],
       "flags": {},
-      "order": 12,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -754,13 +701,13 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "video/T8_FITQ_135_97",
+        "video/MAGI2-T8/int4_112",
         "mp4",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/T8_FITQ_135_97",
+        "filename_prefix": "video/MAGI2-T8/int4_112",
         "format": "mp4",
         "format.codec": "auto",
         "codec": "auto"
@@ -771,7 +718,7 @@
     {
       "id": 21,
       "type": "MarkdownNote",
-      "title": "自动缓存 · 5 秒文戏 · 使用说明",
+      "title": "文戏 · INT4 质量版",
       "pos": [
         1375,
         668
@@ -781,7 +728,7 @@
         358
       ],
       "flags": {},
-      "order": 13,
+      "order": 12,
       "mode": 0,
       "inputs": [],
       "outputs": [],
@@ -789,10 +736,10 @@
         "t8_workflow_zh": 1
       },
       "widgets_values": [
-        "**848 × 480 · 20 帧/秒 · 100 帧**\n\n日常对白建议从这份开始。内存不足或同时运行其他任务时，选 82。\n\n读取方式选 **auto_nvme**，缓存策略选 **fitq_auto**。Linux 按容器可用内存分配。\n\n在运行报告中查看实际缓存层数和命中量。"
+        "**848 × 480 · 20 帧/秒 · 100 帧**\n\n完整采样 10 步，使用 Sage Fine，无加速 LoRA。检查倒茶、眼神变化和对白口型。\n\n修改提示词即可换场景。调节帧率时请保留「合成音视频」的帧率连线。"
       ],
       "widgets_values_named": {
-        "text": "**848 × 480 · 20 帧/秒 · 100 帧**\n\n日常对白建议从这份开始。内存不足或同时运行其他任务时，选 82。\n\n读取方式选 **auto_nvme**，缓存策略选 **fitq_auto**。Linux 按容器可用内存分配。\n\n在运行报告中查看实际缓存层数和命中量。"
+        "text": "**848 × 480 · 20 帧/秒 · 100 帧**\n\n完整采样 10 步，使用 Sage Fine，无加速 LoRA。检查倒茶、眼神变化和对白口型。\n\n修改提示词即可换场景。调节帧率时请保留「合成音视频」的帧率连线。"
       },
       "color": "#23534f",
       "bgcolor": "#173437"
@@ -809,7 +756,7 @@
     ],
     [
       2,
-      42,
+      27,
       0,
       2,
       0,
@@ -918,33 +865,25 @@
       7,
       0,
       "VIDEO"
-    ],
-    [
-      16,
-      27,
-      0,
-      42,
-      0,
-      "MAGI2_SWAP"
     ]
   ],
   "groups": [
     {
       "id": 1,
-      "title": "01   自动缓存 · 5 秒文戏",
+      "title": "01   质量版 · INT4",
       "bounding": [
         0,
         0,
         420,
         1360
       ],
-      "color": "#7767a3",
+      "color": "#975831",
       "font_size": 23,
       "flags": {}
     },
     {
       "id": 2,
-      "title": "02   提示词与采样",
+      "title": "02   文戏 · 10 步",
       "bounding": [
         450,
         0,

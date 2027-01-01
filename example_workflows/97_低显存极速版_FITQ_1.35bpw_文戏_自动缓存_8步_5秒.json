@@ -1,0 +1,996 @@
+{
+  "id": "8dc17410-b7e6-50d5-99a7-5cadc81c53d1",
+  "revision": 1,
+  "last_node_id": 42,
+  "last_link_id": 16,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "T8MAGI2BlockSwap",
+      "title": "内存 64 GB 起 · 自动分配",
+      "pos": [
+        25,
+        100
+      ],
+      "size": [
+        370,
+        292
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "swap",
+          "type": "MAGI2_SWAP",
+          "slot_index": 0,
+          "links": [
+            1
+          ],
+          "label": "内存设置"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8MAGI2BlockSwap",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        0,
+        0,
+        true,
+        true,
+        -1,
+        0,
+        "auto",
+        "sage_fine",
+        "auto_nvme"
+      ],
+      "widgets_values_named": {
+        "experts_per_batch": 0,
+        "token_chunk": 0,
+        "prefetch": true,
+        "fast_grouped_mm": true,
+        "ram_cache_gb": -1,
+        "vram_cache_gb": 0,
+        "int4_kernel": "auto",
+        "attention": "sage_fine",
+        "io_profile": "auto_nvme"
+      },
+      "color": "#473967",
+      "bgcolor": "#2b2542"
+    },
+    {
+      "id": 27,
+      "type": "T8MAGI2ExpertPolicy",
+      "title": "自动常驻 · 保留全部路由",
+      "pos": [
+        25,
+        455
+      ],
+      "size": [
+        370,
+        170
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "swap",
+          "type": "MAGI2_SWAP",
+          "link": 1,
+          "label": "内存设置"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "swap",
+          "type": "MAGI2_SWAP",
+          "slot_index": 0,
+          "links": [
+            16
+          ],
+          "label": "内存设置"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8MAGI2ExpertPolicy",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "full",
+        "wide256",
+        "fitq_auto",
+        "per_clip"
+      ],
+      "widgets_values_named": {
+        "expert_policy": "full",
+        "io_window": "wide256",
+        "ram_policy": "fitq_auto",
+        "projection_policy": "per_clip"
+      },
+      "color": "#473967",
+      "bgcolor": "#2b2542"
+    },
+    {
+      "id": 42,
+      "type": "T8MAGI2FITQPrecision",
+      "title": "计算精度 · 全程八位整数",
+      "pos": [
+        25,
+        690
+      ],
+      "size": [
+        370,
+        156
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "swap",
+          "type": "MAGI2_SWAP",
+          "link": 16,
+          "label": "内存设置"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "swap",
+          "type": "MAGI2_SWAP",
+          "slot_index": 0,
+          "links": [
+            2
+          ],
+          "label": "内存设置"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8MAGI2FITQPrecision",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "int8",
+        "int8",
+        "auto",
+        "all"
+      ],
+      "widgets_values_named": {
+        "dense": "int8",
+        "experts": "int8",
+        "qk_rope": "auto",
+        "window": "all"
+      },
+      "color": "#164c43",
+      "bgcolor": "#15332f"
+    },
+    {
+      "id": 2,
+      "type": "T8MAGI2NativeLoader",
+      "title": "低显存极速版 · 1.35bpw · 加载模型",
+      "pos": [
+        25,
+        910
+      ],
+      "size": [
+        370,
+        181
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "swap",
+          "type": "MAGI2_SWAP",
+          "link": 2,
+          "shape": 7,
+          "label": "内存设置"
+        },
+        {
+          "name": "references",
+          "type": "MAGI2_REFERENCES",
+          "link": null,
+          "shape": 7,
+          "label": "参考素材"
+        },
+        {
+          "name": "vision_cache",
+          "type": "T8MAGI2_VISUAL_CACHE",
+          "link": null,
+          "shape": 7,
+          "label": "视觉缓存"
+        },
+        {
+          "name": "prompt_cache",
+          "type": "T8MAGI2_PROMPT_CACHE",
+          "link": null,
+          "shape": 7,
+          "label": "提示词缓存"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            4
+          ],
+          "label": "模型"
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [
+            3
+          ],
+          "label": "文本编码器"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8MAGI2NativeLoader",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "MAGI-2-FITQ/1.35bpw",
+        "Qwen3.5-27B-Q4_K_M.gguf",
+        false
+      ],
+      "widgets_values_named": {
+        "model": "MAGI-2-FITQ/1.35bpw",
+        "text_encoder": "Qwen3.5-27B-Q4_K_M.gguf",
+        "keep_cache": false
+      },
+      "color": "#473967",
+      "bgcolor": "#2b2542"
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "title": "在这里修改提示词",
+      "pos": [
+        475,
+        100
+      ],
+      "size": [
+        370,
+        215
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3,
+          "label": "文本编码器"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            5
+          ],
+          "label": "提示条件"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "电影写实质感，春日午后，阳光穿过竹叶洒在一座安静的中式庭院里。连续镜头，中近景，一位三十岁左右的中国女子穿着浅青色亚麻衬衫，黑发挽在脑后。她坐在木桌旁，右手提起一只小巧的深棕色陶壶，往白瓷茶杯里缓缓倒茶，热气轻轻飘起。她抬眼看向镜头，微笑着用自然温柔的普通话说：“来，喝杯茶吧。”镜头平稳地缓慢推近，微风吹动几缕头发和背景的竹叶。声音是轻柔的流水声、清晰的说话声和远处的鸟鸣。画面干净，没有字幕，没有背景音乐。"
+      ],
+      "widgets_values_named": {
+        "text": "电影写实质感，春日午后，阳光穿过竹叶洒在一座安静的中式庭院里。连续镜头，中近景，一位三十岁左右的中国女子穿着浅青色亚麻衬衫，黑发挽在脑后。她坐在木桌旁，右手提起一只小巧的深棕色陶壶，往白瓷茶杯里缓缓倒茶，热气轻轻飘起。她抬眼看向镜头，微笑着用自然温柔的普通话说：“来，喝杯茶吧。”镜头平稳地缓慢推近，微风吹动几缕头发和背景的竹叶。声音是轻柔的流水声、清晰的说话声和远处的鸟鸣。画面干净，没有字幕，没有背景音乐。"
+      },
+      "color": "#23534f",
+      "bgcolor": "#173437"
+    },
+    {
+      "id": 4,
+      "type": "T8MAGI2NativeSampler",
+      "title": "采样 5 秒 · 8 步",
+      "pos": [
+        475,
+        380
+      ],
+      "size": [
+        370,
+        395
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 4,
+          "label": "模型"
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 5,
+          "label": "正面条件"
+        },
+        {
+          "name": "first_frame",
+          "type": "MAGI2_FRAME",
+          "link": null,
+          "shape": 7,
+          "label": "首帧图像"
+        },
+        {
+          "name": "ref_latents",
+          "type": "MAGI2_REF_LATENTS",
+          "link": null,
+          "shape": 7,
+          "label": "参考特征"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "samples",
+          "type": "MAGI2_SAMPLES",
+          "slot_index": 0,
+          "links": [
+            7
+          ],
+          "label": "采样结果"
+        },
+        {
+          "name": "report",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            6
+          ],
+          "label": "运行报告"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8MAGI2NativeSampler",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        848,
+        480,
+        5.0,
+        20.0,
+        8,
+        42,
+        "fixed",
+        "full"
+      ],
+      "widgets_values_named": {
+        "width": 848,
+        "height": 480,
+        "seconds": 5.0,
+        "fps": 20.0,
+        "steps": 8,
+        "seed": 42,
+        "control_after_generate": "fixed",
+        "acceleration": "full"
+      },
+      "color": "#69451f",
+      "bgcolor": "#3b2b1d"
+    },
+    {
+      "id": 41,
+      "type": "MarkdownNote",
+      "title": "推荐配置与内存说明",
+      "pos": [
+        25,
+        1162
+      ],
+      "size": [
+        370,
+        166
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "**内存 64 GB 起，显存 12 GB 可先试。**\n\n内存缓存设为 -1，按当前可用内存分配。"
+      ],
+      "widgets_values_named": {
+        "text": "**内存 64 GB 起，显存 12 GB 可先试。**\n\n内存缓存设为 -1，按当前可用内存分配。"
+      },
+      "color": "#23534f",
+      "bgcolor": "#173437"
+    },
+    {
+      "id": 20,
+      "type": "PreviewAny",
+      "title": "查看耗时与缓存命中量",
+      "pos": [
+        475,
+        840
+      ],
+      "size": [
+        370,
+        242
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 6,
+          "label": "输入内容"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": null,
+          "label": "文本"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny",
+        "cnr_id": "comfy-core",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#69451f",
+      "bgcolor": "#3b2b1d"
+    },
+    {
+      "id": 5,
+      "type": "T8MAGI2NativeVAELoader",
+      "title": "分离画面与声音",
+      "pos": [
+        925,
+        100
+      ],
+      "size": [
+        370,
+        222
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "MAGI2_SAMPLES",
+          "link": 7,
+          "label": "采样结果"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video_latent",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            8
+          ],
+          "label": "视频特征"
+        },
+        {
+          "name": "video_vae",
+          "type": "VAE",
+          "slot_index": 1,
+          "links": [
+            9
+          ],
+          "label": "视频解码器"
+        },
+        {
+          "name": "audio_latent",
+          "type": "LATENT",
+          "slot_index": 2,
+          "links": [
+            10
+          ],
+          "label": "音频特征"
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "slot_index": 3,
+          "links": [
+            11
+          ],
+          "label": "音频解码器"
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "slot_index": 4,
+          "links": [
+            14
+          ],
+          "label": "帧率"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8MAGI2NativeVAELoader",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "turbo_vae",
+        "ear_vae.pyt",
+        256
+      ],
+      "widgets_values_named": {
+        "video_decoder": "turbo_vae",
+        "audio_decoder": "ear_vae.pyt",
+        "tile_size": 256
+      },
+      "color": "#305137",
+      "bgcolor": "#203529"
+    },
+    {
+      "id": 28,
+      "type": "VAEDecode",
+      "title": "解码视频画面",
+      "pos": [
+        925,
+        400
+      ],
+      "size": [
+        370,
+        92
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 8,
+          "label": "采样结果"
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 9,
+          "label": "编解码器"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            12
+          ],
+          "label": "图像"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#305137",
+      "bgcolor": "#203529"
+    },
+    {
+      "id": 29,
+      "type": "VAEDecodeAudio",
+      "title": "解码立体声",
+      "pos": [
+        925,
+        573
+      ],
+      "size": [
+        370,
+        92
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 10,
+          "label": "采样结果"
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 11,
+          "label": "编解码器"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "slot_index": 0,
+          "links": [
+            13
+          ],
+          "label": "音频"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio",
+        "cnr_id": "comfy-core",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#305137",
+      "bgcolor": "#203529"
+    },
+    {
+      "id": 6,
+      "type": "CreateVideo",
+      "title": "合成音视频",
+      "pos": [
+        925,
+        750
+      ],
+      "size": [
+        370,
+        250
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12,
+          "label": "图像序列"
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 13,
+          "shape": 7,
+          "label": "音频"
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": 14,
+          "widget": {
+            "name": "fps"
+          },
+          "label": "帧率"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "slot_index": 0,
+          "links": [
+            15
+          ],
+          "label": "视频"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo",
+        "cnr_id": "comfy-core",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        20.0,
+        "auto",
+        "sRGB",
+        "auto",
+        "none"
+      ],
+      "widgets_values_named": {
+        "fps": 20.0,
+        "bit_depth": "auto",
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none"
+      },
+      "color": "#305137",
+      "bgcolor": "#203529"
+    },
+    {
+      "id": 7,
+      "type": "SaveVideo",
+      "title": "保存视频至输出目录",
+      "pos": [
+        1375,
+        100
+      ],
+      "size": [
+        370,
+        485
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 15,
+          "label": "视频"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "slot_index": 0,
+          "links": null,
+          "label": "视频"
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo",
+        "cnr_id": "comfy-core",
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "video/T8_FITQ_135_97",
+        "mp4",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/T8_FITQ_135_97",
+        "format": "mp4",
+        "format.codec": "auto",
+        "codec": "auto"
+      },
+      "color": "#305137",
+      "bgcolor": "#203529"
+    },
+    {
+      "id": 21,
+      "type": "MarkdownNote",
+      "title": "自动缓存 · 5 秒文戏 · 使用说明",
+      "pos": [
+        1375,
+        668
+      ],
+      "size": [
+        370,
+        358
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "t8_workflow_zh": 1
+      },
+      "widgets_values": [
+        "**848 × 480 · 20 帧/秒 · 100 帧**\n\n日常对白建议从这份开始。内存不足或同时运行其他任务时，选 82。\n\n读取方式选 **auto_nvme**，缓存策略选 **fitq_auto**。Linux 按容器可用内存分配。\n\n在运行报告中查看实际缓存层数和命中量。"
+      ],
+      "widgets_values_named": {
+        "text": "**848 × 480 · 20 帧/秒 · 100 帧**\n\n日常对白建议从这份开始。内存不足或同时运行其他任务时，选 82。\n\n读取方式选 **auto_nvme**，缓存策略选 **fitq_auto**。Linux 按容器可用内存分配。\n\n在运行报告中查看实际缓存层数和命中量。"
+      },
+      "color": "#23534f",
+      "bgcolor": "#173437"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      27,
+      0,
+      "MAGI2_SWAP"
+    ],
+    [
+      2,
+      42,
+      0,
+      2,
+      0,
+      "MAGI2_SWAP"
+    ],
+    [
+      3,
+      2,
+      1,
+      3,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      2,
+      0,
+      4,
+      0,
+      "MODEL"
+    ],
+    [
+      5,
+      3,
+      0,
+      4,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      4,
+      1,
+      20,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      4,
+      0,
+      5,
+      0,
+      "MAGI2_SAMPLES"
+    ],
+    [
+      8,
+      5,
+      0,
+      28,
+      0,
+      "LATENT"
+    ],
+    [
+      9,
+      5,
+      1,
+      28,
+      1,
+      "VAE"
+    ],
+    [
+      10,
+      5,
+      2,
+      29,
+      0,
+      "LATENT"
+    ],
+    [
+      11,
+      5,
+      3,
+      29,
+      1,
+      "VAE"
+    ],
+    [
+      12,
+      28,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      13,
+      29,
+      0,
+      6,
+      1,
+      "AUDIO"
+    ],
+    [
+      14,
+      5,
+      4,
+      6,
+      2,
+      "FLOAT"
+    ],
+    [
+      15,
+      6,
+      0,
+      7,
+      0,
+      "VIDEO"
+    ],
+    [
+      16,
+      27,
+      0,
+      42,
+      0,
+      "MAGI2_SWAP"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   低显存极速版 · 1.35bpw",
+      "bounding": [
+        0,
+        0,
+        420,
+        1360
+      ],
+      "color": "#28756f",
+      "font_size": 23,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   提示词与采样",
+      "bounding": [
+        450,
+        0,
+        420,
+        1360
+      ],
+      "color": "#b77a3a",
+      "font_size": 23,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03   解码画面与声音",
+      "bounding": [
+        900,
+        0,
+        420,
+        1360
+      ],
+      "color": "#567f56",
+      "font_size": 23,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "04   保存结果",
+      "bounding": [
+        1350,
+        0,
+        420,
+        1360
+      ],
+      "color": "#567f56",
+      "font_size": 23,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.66,
+      "offset": [
+        252,
+        142
+      ]
+    }
+  }
+}
